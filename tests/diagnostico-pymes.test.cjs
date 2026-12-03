@@ -108,33 +108,32 @@ const publicRuralScript = fs.readFileSync('public/assets/indice-pyme360.js', 'ut
 assert.ok(home.indexOf('id="diagnostico"') < home.indexOf('id="problem-title"'), 'diagnóstico debe ser el segundo bloque de la Home');
 assert.doesNotMatch(home, /<section\b(?=[^>]*\bid="contacto-diagnostico")[^>]*>/);
 assert.doesNotMatch(home, /<section\b(?=[^>]*\bclass="[^\"]*\bdiagnosis\b[^\"]*")[^>]*>[\s\S]*?<form\b/);
-assert.doesNotMatch(home, /\bid="start"/, 'la Home debe mostrar la primera pregunta sin botón de inicio');
 assert.equal(home, publicHome, 'index.html y public/index.html deben mantener paridad');
 const heroMatch = home.match(/<section\b(?=[^>]*\bclass="[^\"]*\bhero\b[^\"]*\bsection\b[^\"]*")[^>]*>[\s\S]*?<\/section>/);
 assert.ok(heroMatch, 'la Home debe contener el bloque hero');
 const homeAfterHero = home.slice(heroMatch.index + heroMatch[0].length);
+const diagnosticSection = home.match(/<section\b(?=[^>]*\bid="diagnostico"(?=\s|>))[^>]*>[\s\S]*?<\/section>/);
+assert.ok(diagnosticSection, 'la Home debe contener el bloque del diagnóstico');
 assert.match(homeAfterHero, /^\s*<section\b(?=[^>]*\bid="diagnostico"(?=\s|>))(?=[^>]*\bclass="[^\"]*\bquiz-home\b[^\"]*")[^>]*>/);
 assert.doesNotMatch(home, /<section\b[^>]*id="contacto-diagnostico"[^>]*>[\s\S]*?<form\b/);
 assert.doesNotMatch(home, /<section\b[^>]*class="diagnosis section"[^>]*>[\s\S]*?<form\b/);
-assert.match(home, /assets\/diagnostico-pymes-home\.css/);
-assert.match(home, /assets\/diagnostico-pymes\.js/);
-assert.match(home, /id="diagnostico"[^>]*class="section quiz-home"/);
+assert.match(home, /<link\b(?=[^>]*\bhref=["']assets\/diagnostico-pymes-home\.css(?:\?[^"']*)?["'])[^>]*>/);
+assert.match(home, /<script\b(?=[^>]*\bsrc=["']assets\/diagnostico-pymes\.js(?:\?[^"']*)?["'])[^>]*>/);
+assert.match(diagnosticSection[0], /^<section\b(?=[^>]*\bid="diagnostico"(?=\s|>))(?=[^>]*\bclass="section quiz-home"(?:\s|>))[^>]*>/);
 assert.match(scriptMarkup, /¿Qué te gustaría mejorar en tu negocio\?/);
-assert.doesNotMatch(scriptMarkup, /getElementById\(\s*['"]start['"]\s*\)/, 'el JS no debe depender de un botón de inicio');
 
-const diagnosticSection = home.match(/<section\b(?=[^>]*\bid="diagnostico"(?=\s|>))[^>]*>[\s\S]*?<\/section>/);
-assert.ok(diagnosticSection, 'la Home debe contener el bloque del diagnóstico');
-const appFallbackStart = diagnosticSection[0].indexOf('id="app"');
-assert.notEqual(appFallbackStart, -1, 'el bloque del diagnóstico debe contener #app');
-const appFallback = diagnosticSection[0].slice(appFallbackStart);
-assert.match(appFallback, /Pregunta 1 de 21/, '#app debe mostrar el indicador inicial');
-assert.match(appFallback, /¿Tienes claro quién es tu cliente ideal\?/, '#app debe mostrar la pregunta 1 exacta');
+const appFallbackMatch = diagnosticSection[0].match(/<div\b(?=[^>]*\bid="app"(?=\s|>))[^>]*>([\s\S]*?)<\/div>/);
+assert.ok(appFallbackMatch, 'el bloque del diagnóstico debe contener #app');
+const appFallback = appFallbackMatch[0];
+assert.doesNotMatch(appFallback, /\bid="start"/, '#app no debe exponer un botón de inicio');
+assert.match(appFallback, /<p\b[^>]*>\s*Pregunta 1 de 21\b[^<]*<\/p>/, '#app debe mostrar el indicador inicial');
+assert.match(appFallback, /<h1\b[^>]*>\s*¿Tienes claro quién es tu cliente ideal\?\s*<\/h1>/, '#app debe mostrar la pregunta 1 exacta');
 assert.match(appFallback, /<progress\b(?=[^>]*\bmax="21")(?=[^>]*\bvalue="1")[^>]*>/, '#app debe mostrar el progreso inicial');
 for (const [value, label] of [['0', 'Todavía no'], ['1', 'En parte'], ['2', 'Sí'], ['na', 'No lo sé o no aplica']]) {
-  assert.match(appFallback, new RegExp(`<input\\b(?=[^>]*\\btype=["']radio["'])(?=[^>]*\\bname=["']answer["'])(?=[^>]*\\bvalue=["']${value}["'])[^>]*>`), `#app debe conservar la opción ${label}`);
-  assert.match(appFallback, new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  const escapedLabel = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  assert.match(appFallback, new RegExp(`<label\\b[^>]*>\\s*<input\\b(?=[^>]*\\btype=["']radio["'])(?=[^>]*\\bname=["']answer["'])(?=[^>]*\\bvalue=["']${value}["'])[^>]*>\\s*${escapedLabel}\\s*<\\/label>`), `#app debe conservar el campo answer=${value} (${label})`);
 }
-assert.doesNotMatch(appFallback, /\bid="start"/, '#app no debe exponer un botón de inicio');
+assert.doesNotMatch(scriptMarkup, /getElementById\(\s*['"]start['"]\s*\)/, 'el JS no debe depender de un botón de inicio');
 
 assert.match(scriptMarkup, /if\s*\(!app\)\s*return;[\s\S]*?\n\s*renderQuestion\(\);\s*\n\}\)\(\);\s*$/, 'el JS debe arrancar directamente en renderQuestion()');
 function functionSection(source, functionName, followingNames) {
@@ -277,7 +276,7 @@ for (let question = 2; question <= 21; question += 1) {
 }
 assert.match(quizApp.innerHTML, /¿Qué te gustaría mejorar en tu negocio\?/, 'la pregunta 21 debe llevar a la pantalla de contexto');
 quizApp.querySelector('#personalization-next').click();
-assert.match(quizApp.querySelector('#notice').textContent, /Selecciona al menos una necesidad/);
+assert.match(quizApp.innerHTML, /<p\b(?=[^>]*\bid="notice"\b)[^>]*>Selecciona al menos una necesidad para continuar\.<\/p>/, '#app debe mostrar el aviso de necesidad');
 quizApp.querySelector('input[name="need"]').checked = true;
 quizApp.querySelector('#personalization-next').click();
 assert.match(quizApp.innerHTML, /Tu autoevaluación 7P/, 'el contexto debe continuar al resultado');
