@@ -156,7 +156,7 @@ if ($source === 'indice_pyme360_revision_inicial') {
 }
 
 // Validación mínima. El teléfono es opcional para la landing del Índice.
-if (!$name || !$email || !$business_name || ($source === 'indice_pyme360_revision_inicial' && !$privacy_consent)) {
+if (!$name || !$email || !$business_name || ($source === 'indice_pyme360_revision_inicial' && !$privacy_consent) || ($source === 'pyme360_7p_home' && !$privacy_consent) || ($source === 'pyme360_7p_home' && (!$problem || strlen($problem) > 8000))) {
     http_response_code(400);
     echo json_encode(['ok' => false, 'error' => 'Required fields missing']);
     exit;
@@ -318,6 +318,14 @@ $headers .= "Reply-To: {$name} <{$email}>\r\n";
 $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
 $headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
 
+// Para el diagnóstico general se utiliza una sola vía y respaldo si falla.
+if ($source === 'pyme360_7p_home') {
+    $admin_notify_to = (defined('TEST_MAILBOX') && TEST_MAILBOX) ? TEST_MAILBOX : NOTIFY_TO;
+    $mail_sent = pyme360_send_resend($admin_notify_to, $subject, $body_admin_html, $body);
+    if (!$mail_sent && !(defined('DISABLE_EMAIL_SENDING') && DISABLE_EMAIL_SENDING)) {
+        $mail_sent = mail($admin_notify_to, $subject, $body, $headers, "-f " . SMTP_FROM);
+    }
+} else {
 // Envío garantizado e instantáneo a Jose María mediante Resend API
 pyme360_send_resend('jmgalarza75@gmail.com', $subject, $body_admin_html, $body);
 
@@ -331,6 +339,8 @@ if (defined('DISABLE_EMAIL_SENDING') && DISABLE_EMAIL_SENDING) {
     if (!defined('TEST_MAILBOX') || !TEST_MAILBOX) {
         mail('jmgalarza75@gmail.com', $subject, $body, $headers, "-f " . SMTP_FROM);
     }
+}
+
 }
 
 if (!$mail_sent) {
@@ -355,7 +365,13 @@ $contact_sentence_html = $phone
     ? 'En un plazo máximo de <strong>48 horas laborables</strong> nos pondremos en contacto contigo en el teléfono <strong>' . $phone . '</strong>.'
     : 'En un plazo máximo de <strong>48 horas laborables</strong> nos pondremos en contacto contigo por los datos facilitados.';
 
-if ($is_autoeval) {
+if ($source === 'pyme360_7p_home') {
+    $subject_lead = "Tu autoevaluación 7P | Pyme360 Growth";
+    $report_plain = html_entity_decode($problem, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $safe_name = htmlspecialchars(html_entity_decode($name, ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_QUOTES, 'UTF-8');
+    $body_lead_text = "Hola " . html_entity_decode($name, ENT_QUOTES | ENT_HTML5, 'UTF-8') . ",\n\nEste es el resultado de tu autoevaluación, basado en tus respuestas.\n\n" . $report_plain . "\n\nUn saludo,\nEquipo Pyme360";
+    $body_lead_html = '<!doctype html><html lang="es"><body style="font:16px/1.6 Arial,sans-serif;color:#14251c;max-width:680px;margin:auto;padding:24px"><h1>Tu autoevaluación 7P</h1><p>Hola ' . $safe_name . ',</p><p>Este resultado se basa en tus respuestas.</p><div style="white-space:pre-wrap">' . $problem . '</div><p>Un saludo,<br>Equipo Pyme360</p></body></html>';
+} elseif ($is_autoeval) {
     // Cálculo seguro de puntuación 0-100 para el informe
     if ($score_100_input !== null && $score_100_input > 0 && $score_100_input <= 100) {
         $final_score_100 = $score_100_input;
