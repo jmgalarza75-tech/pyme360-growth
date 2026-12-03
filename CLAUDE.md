@@ -202,3 +202,5 @@ gba(14, 25, 21, 0.9)), bordes sutiles en #2fbf71 y badges de confianza física e
 - Los últimos trabajos de la Home se muestran en una cinta horizontal desplazable con scroll, gesto táctil y flechas.
 
 - La cinta de últimos trabajos ocupa todo el ancho y avanza con el desplazamiento vertical. Con movimiento reducido se puede desplazar horizontalmente.
+
+- La sección de últimos trabajos se desplaza normalmente con la página mientras la cinta avanza en horizontal.

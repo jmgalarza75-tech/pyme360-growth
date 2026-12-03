@@ -159,8 +159,8 @@
   </style>
   <style>
     .projects-home.section { width: 100%; max-width: none; padding: 0; }
-    .portfolio-scroll-area { position: relative; height: 320vh; }
-    .portfolio-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+    .portfolio-scroll-area { position: relative; }
+    .portfolio-sticky { display: flex; flex-direction: column; justify-content: center; overflow: hidden; padding: 70px 0; }
     .portfolio-carousel { width: 100%; margin: 24px auto 0; }
     .portfolio-track { display: flex; gap: clamp(20px, 3vw, 48px); overflow-x: auto; padding: 8px clamp(20px, 4vw, 64px) 18px; scrollbar-width: none; }
     .portfolio-track::-webkit-scrollbar { display: none; }
@@ -627,9 +627,9 @@
         scheduled = false;
         if (reducedMotion.matches) return;
         const bounds = area.getBoundingClientRect();
-        const distance = area.offsetHeight - window.innerHeight;
+        const distance = area.offsetHeight + window.innerHeight;
         if (distance <= 0) return;
-        const progress = Math.max(0, Math.min(1, -bounds.top / distance));
+        const progress = Math.max(0, Math.min(1, (window.innerHeight - bounds.top) / distance));
         track.scrollLeft = progress * (track.scrollWidth - track.clientWidth);
       }
       function schedule() {
