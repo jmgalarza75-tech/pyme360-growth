@@ -1100,3 +1100,4 @@ Para referencia de Antigravity y de quien prepare presupuestos; la web solo debe
 - [x] Verificar que «Anterior» desde el contexto conserva la respuesta 21 y que «Repetir evaluación» vuelve a la pregunta 1 limpiando el estado.
 - [x] Mantener resultado, payload, informe por correo, paridad raíz/`public/` y embudo Rural sin cambios funcionales.
 - [x] Tests específicos, funnel, formulario, layout, Rural, PHP y diff-check en verde; quedan documentados los fallos históricos ajenos de la suite global.
+- [x] Desplegar la entrada directa en Hostinger, limpiar caché y verificar en producción HTTP 200, pregunta 1 visible, orden del segundo bloque y ausencia de los elementos antiguos.
