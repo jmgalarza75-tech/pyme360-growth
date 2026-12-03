@@ -68,6 +68,37 @@ function clean($value): string {
     return htmlspecialchars(trim((string)$value), ENT_QUOTES, 'UTF-8');
 }
 
+function clean_limited($value, int $max_length): string {
+    if (!is_scalar($value)) {
+        return '';
+    }
+
+    $cleaned = clean($value);
+    return function_exists('mb_substr')
+        ? mb_substr($cleaned, 0, $max_length, 'UTF-8')
+        : substr($cleaned, 0, $max_length);
+}
+
+function clean_needs_list($value, ?int $max_items = null): string {
+    if (!is_array($value)) {
+        return clean($value);
+    }
+
+    $items = [];
+    foreach ($value as $item) {
+        if ($max_items !== null && count($items) >= $max_items) {
+            break;
+        }
+
+        $cleaned_item = clean_limited($item, 160);
+        if ($cleaned_item !== '') {
+            $items[] = $cleaned_item;
+        }
+    }
+
+    return implode(', ', $items);
+}
+
 // Enviar email vía Resend API (entrega 100% garantizada en bandeja de entrada Gmail)
 function pyme360_send_resend($to, $subject, $html_body, $text_body = '') {
     if (defined('DISABLE_EMAIL_SENDING') && DISABLE_EMAIL_SENDING) {
@@ -124,12 +155,19 @@ $source        = clean($data['source']        ?? 'web_publica');
 $newsletter_consent = !empty($data['newsletter_consent']);
 $privacy_consent    = !empty($data['privacy_consent']);
 $primary_need       = clean($data['primary_need']       ?? '');
+$business_size      = clean_limited($data['business_size'] ?? '', 120);
 $recommended_brand  = clean($data['recommended_brand']  ?? '');
 $complementary_brand = clean($data['complementary_brand'] ?? '');
 $accommodation_type = clean($data['accommodation_type'] ?? $sector);
 $score_100_input    = isset($data['score_100']) ? (int)$data['score_100'] : null;
 $utms_input         = (isset($data['utms']) && is_array($data['utms'])) ? $data['utms'] : [];
-$needs_input        = isset($data['needs']) && is_array($data['needs']) ? implode(',', $data['needs']) : clean($data['needs'] ?? '');
+$legacy_needs_input = isset($data['needs']) && is_array($data['needs'])
+    ? implode(',', $data['needs'])
+    : clean($data['needs'] ?? '');
+$selected_needs_input = ($source === 'pyme360_7p_home' && isset($data['selected_needs']) && is_array($data['selected_needs']))
+    ? clean_needs_list($data['selected_needs'], 8)
+    : '';
+$needs_input = $selected_needs_input !== '' ? $selected_needs_input : $legacy_needs_input;
 $utm_source         = clean($utms_input['utm_source'] ?? $data['utm_source'] ?? '');
 $utm_medium         = clean($utms_input['utm_medium'] ?? $data['utm_medium'] ?? '');
 $utm_campaign       = clean($utms_input['utm_campaign'] ?? $data['utm_campaign'] ?? '');
@@ -153,6 +191,36 @@ if ($source === 'indice_pyme360_revision_inicial') {
         $indice_context[] = 'Campaña: ' . ($utms_input['utm_campaign'] ?? '') . ' | Fuente: ' . ($utms_input['utm_source'] ?? '') . ' | Medio: ' . ($utms_input['utm_medium'] ?? '');
     }
     $problem = trim($problem . "\n\n" . implode("\n", $indice_context));
+}
+
+$home_context_text = '';
+$home_context_admin_html = '';
+$home_context_lead_html = '';
+if ($source === 'pyme360_7p_home') {
+    $needs_display = $needs_input ?: 'No indicado';
+    $primary_need_display = $primary_need ?: 'No indicada';
+    $sector_display = $sector ?: 'No indicado';
+    $business_size_display = $business_size ?: 'No indicado';
+
+    $home_context_text = "CONTEXTO INICIAL DECLARADO:\n"
+        . "Necesidades seleccionadas: {$needs_display}\n"
+        . "Prioridad principal: {$primary_need_display}\n"
+        . "Sector: {$sector_display}\n"
+        . "Tamaño del negocio: {$business_size_display}\n";
+
+    $home_context_admin_html = '<tr><td style="padding:8px 0; border-bottom:1px solid #edf2f7; font-weight:bold; width:130px; color:#4a5568;">Necesidades:</td><td style="padding:8px 0; border-bottom:1px solid #edf2f7;">' . htmlspecialchars($needs_display, ENT_QUOTES, 'UTF-8') . '</td></tr>'
+        . '<tr><td style="padding:8px 0; border-bottom:1px solid #edf2f7; font-weight:bold; color:#4a5568;">Prioridad:</td><td style="padding:8px 0; border-bottom:1px solid #edf2f7;">' . htmlspecialchars($primary_need_display, ENT_QUOTES, 'UTF-8') . '</td></tr>'
+        . '<tr><td style="padding:8px 0; border-bottom:1px solid #edf2f7; font-weight:bold; color:#4a5568;">Sector:</td><td style="padding:8px 0; border-bottom:1px solid #edf2f7;">' . htmlspecialchars($sector_display, ENT_QUOTES, 'UTF-8') . '</td></tr>'
+        . '<tr><td style="padding:8px 0; border-bottom:1px solid #edf2f7; font-weight:bold; color:#4a5568;">Tamaño:</td><td style="padding:8px 0; border-bottom:1px solid #edf2f7;">' . htmlspecialchars($business_size_display, ENT_QUOTES, 'UTF-8') . '</td></tr>';
+
+    $home_context_lead_html = '<div style="margin:20px 0; padding:16px 18px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; color:#14532d;">'
+        . '<strong>Tu punto de partida</strong>'
+        . '<ul style="margin:10px 0 0 18px; padding:0; line-height:1.6;">'
+        . '<li>Necesidades seleccionadas: ' . htmlspecialchars($needs_display, ENT_QUOTES, 'UTF-8') . '</li>'
+        . '<li>Prioridad principal: ' . htmlspecialchars($primary_need_display, ENT_QUOTES, 'UTF-8') . '</li>'
+        . '<li>Sector: ' . htmlspecialchars($sector_display, ENT_QUOTES, 'UTF-8') . '</li>'
+        . '<li>Tamaño del negocio: ' . htmlspecialchars($business_size_display, ENT_QUOTES, 'UTF-8') . '</li>'
+        . '</ul></div>';
 }
 
 // Validación mínima. El teléfono es opcional para la landing del Índice.
@@ -269,6 +337,9 @@ $body .= "Sector:       {$sector}\n";
 $body .= "Ciudad/Zona:  {$location}\n";
 $body .= "Objetivo:     {$objetivo}\n";
 $body .= "Presupuesto:  {$presupuesto}\n\n";
+if ($home_context_text) {
+    $body .= $home_context_text . "\n";
+}
 $body .= "INFORME COMPLETO DEL DIAGNÓSTICO:\n";
 $body .= str_repeat('-', 60) . "\n";
 $body .= "{$problem}\n";
@@ -296,6 +367,7 @@ $body_admin_html = '<!DOCTYPE html>
         <tr><td style="padding:8px 0; border-bottom:1px solid #edf2f7; font-weight:bold; color:#4a5568;">Teléfono:</td><td style="padding:8px 0; border-bottom:1px solid #edf2f7;">' . ($phone ? htmlspecialchars($phone, ENT_QUOTES, 'UTF-8') . ' &nbsp; <a href="' . $wa_link . '" style="display:inline-block; padding:3px 10px; background:#16a34a; color:#ffffff; text-decoration:none; border-radius:999px; font-size:12px; font-weight:bold;">💬 Abrir WhatsApp</a>' : 'No facilitado') . '</td></tr>
         <tr><td style="padding:8px 0; border-bottom:1px solid #edf2f7; font-weight:bold; color:#4a5568;">Web:</td><td style="padding:8px 0; border-bottom:1px solid #edf2f7;">' . ($website ? '<a href="' . htmlspecialchars($website, ENT_QUOTES, 'UTF-8') . '" target="_blank" style="color:#0284c7;">' . htmlspecialchars($website, ENT_QUOTES, 'UTF-8') . '</a>' : 'No facilitada') . '</td></tr>
         <tr><td style="padding:8px 0; border-bottom:1px solid #edf2f7; font-weight:bold; color:#4a5568;">Ubicación:</td><td style="padding:8px 0; border-bottom:1px solid #edf2f7;">' . htmlspecialchars($location, ENT_QUOTES, 'UTF-8') . '</td></tr>
+         ' . $home_context_admin_html . '
         ' . ($score_str ? '<tr><td style="padding:10px 0; font-weight:bold; color:#4a5568;">Puntuación:</td><td style="padding:10px 0;"><span style="display:inline-block; padding:4px 14px; background:#134e35; color:#ffffff; font-size:18px; font-weight:bold; border-radius:8px;">' . htmlspecialchars($score_str, ENT_QUOTES, 'UTF-8') . ' / 10</span></td></tr>' : '') . '
       </table>
 
@@ -365,8 +437,8 @@ if ($source === 'pyme360_7p_home') {
     $subject_lead = "Tu autoevaluación 7P | Pyme360 Growth";
     $safe_name = htmlspecialchars(html_entity_decode($name, ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_QUOTES, 'UTF-8');
     $safe_problem = htmlspecialchars($problem, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    $body_lead_text = "Hola " . html_entity_decode($name, ENT_QUOTES | ENT_HTML5, 'UTF-8') . ",\n\nEste es el resultado de tu autoevaluación, basado en tus respuestas.\n\n" . html_entity_decode($problem, ENT_QUOTES | ENT_HTML5, 'UTF-8') . "\n\nUn saludo,\nEquipo Pyme360";
-    $body_lead_html = '<!doctype html><html lang="es"><body style="font:16px/1.6 Arial,sans-serif;color:#14251c;max-width:680px;margin:auto;padding:24px"><h1>Tu autoevaluación 7P</h1><p>Hola ' . $safe_name . ',</p><p>Este resultado se basa en tus respuestas.</p><div style="white-space:pre-wrap">' . $safe_problem . '</div><p>Un saludo,<br>Equipo Pyme360</p></body></html>';
+    $body_lead_text = "Hola " . html_entity_decode($name, ENT_QUOTES | ENT_HTML5, 'UTF-8') . ",\n\nEste es el resultado de tu autoevaluación, basado en tus respuestas.\n\n" . $home_context_text . "\n" . html_entity_decode($problem, ENT_QUOTES | ENT_HTML5, 'UTF-8') . "\n\nUn saludo,\nEquipo Pyme360";
+    $body_lead_html = '<!doctype html><html lang="es"><body style="font:16px/1.6 Arial,sans-serif;color:#14251c;max-width:680px;margin:auto;padding:24px"><h1>Tu autoevaluación 7P</h1><p>Hola ' . $safe_name . ',</p><p>Este resultado se basa en tus respuestas.</p>' . $home_context_lead_html . '<div style="white-space:pre-wrap">' . $safe_problem . '</div><p>Un saludo,<br>Equipo Pyme360</p></body></html>';
 } elseif ($is_autoeval) {
     // Cálculo seguro de puntuación 0-100 para el informe
     if ($score_100_input !== null && $score_100_input > 0 && $score_100_input <= 100) {

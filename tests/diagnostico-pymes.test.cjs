@@ -118,6 +118,14 @@ const php = fs.readFileSync('procesar-lead.php', 'utf8');
 assert.match(php, /\$source === 'pyme360_7p_home' && !\$privacy_consent/);
 assert.match(php, /\$source === 'pyme360_7p_home' && \(!\$problem \|\| strlen\(\$problem\) > 8000\)/);
 assert.match(php, /\$source === 'pyme360_7p_home'/);
+assert.match(php, /function clean_needs_list\(\$value, \?int \$max_items = null\)/);
+assert.match(php, /\$selected_needs_input = \(\$source === 'pyme360_7p_home' && isset\(\$data\['selected_needs'\]\) && is_array\(\$data\['selected_needs'\]\)\)/);
+assert.match(php, /clean_needs_list\(\$data\['selected_needs'\], 8\)/);
+assert.match(php, /\$business_size      = clean_limited\(\$data\['business_size'\] \?\? '', 120\)/);
+assert.match(php, /\$home_context_text = ''/);
+assert.match(php, /Necesidades seleccionadas:/);
+assert.match(php, /Prioridad principal:/);
+assert.match(php, /Tamaño del negocio:/);
 assert.match(php, /pyme360_send_resend\(\$email/);
 assert.match(php, /\['ok' => true, 'email_sent' => \$mail_lead_sent\]/);
 
