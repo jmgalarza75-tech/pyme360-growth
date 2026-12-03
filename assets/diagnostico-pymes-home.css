@@ -16,6 +16,11 @@
 .quiz-home fieldset { border: 0; padding: 0; }
 .quiz-home .needs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .quiz-home .needs-grid .option { margin: 0; min-width: 0; }
+.quiz-home .diagnostic-context { margin-top: 24px; padding: 18px; border: 1px solid #557565; border-radius: 12px; background: rgba(255, 255, 255, .04); }
+.quiz-home .diagnostic-context dl { margin: 0; }
+.quiz-home .diagnostic-context dt { margin-top: 12px; color: #a5e5bb; font-weight: 700; }
+.quiz-home .diagnostic-context dt:first-child { margin-top: 0; }
+.quiz-home .diagnostic-context dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .quiz-home .report-field { display: block; margin: 12px 0; }
 .quiz-home .report-field input:not([type="checkbox"]), .quiz-home .report-field select { display: block; width: 100%; min-width: 0; padding: 12px; border: 1px solid #abc8b4; border-radius: 6px; font: inherit; }
 .quiz-home .checkbox-field { display: flex; gap: 8px; align-items: flex-start; }
