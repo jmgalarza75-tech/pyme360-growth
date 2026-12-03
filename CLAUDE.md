@@ -198,3 +198,5 @@ gba(14, 25, 21, 0.9)), bordes sutiles en #2fbf71 y badges de confianza física e
 - La Home presenta proyectos en los que trabaja Pyme360: CIT Sur (web en desarrollo), Equalis Consultoría Canaria, Roam Retreats, Home4Escape y FARO, según indicación de José.
 
 - La Home presenta los últimos trabajos en un carrusel. La imagen de CIT Sur es la vista previa aportada por José, con el proyecto marcado en desarrollo. Las demás usan imágenes de las webs enlazadas.
+
+- Los últimos trabajos de la Home se muestran en una cinta horizontal desplazable con scroll, gesto táctil y flechas.
