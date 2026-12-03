@@ -3,7 +3,7 @@
 .quiz-home h1, .quiz-home h2 { color: #fff; }
 .quiz-home p, .quiz-home li, .quiz-home label, .quiz-home legend { color: #e1eee5; }
 .quiz-home button { border: 0; border-radius: 8px; padding: 14px 20px; font: inherit; font-weight: 700; cursor: pointer; background: #eb8642; color: #1c211d; }
-.quiz-home button:focus-visible, .quiz-home input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.quiz-home button:focus-visible, .quiz-home input:focus-visible, .quiz-home select:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .quiz-home button:disabled { opacity: .6; cursor: wait; }
 .quiz-home .option { display: block; padding: 12px; border: 1px solid #557565; border-radius: 8px; margin: 8px 0; }
 .quiz-home .option input { margin-right: 10px; }

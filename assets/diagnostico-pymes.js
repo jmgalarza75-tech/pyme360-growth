@@ -41,7 +41,8 @@
 
   function normalizeContext(context = {}) {
     const selectedNeeds = normalizeNeedIds(context.selectedNeeds);
-    const primaryNeed = needById.has(String(context.primaryNeed || '')) ? String(context.primaryNeed) : '';
+    const requestedPrimary = needById.has(String(context.primaryNeed || '')) ? String(context.primaryNeed) : '';
+    const primaryNeed = selectedNeeds.includes(requestedPrimary) ? requestedPrimary : (selectedNeeds[0] || '');
     return {
       selectedNeeds,
       primaryNeed,
@@ -123,6 +124,16 @@
   const answers = Array(21).fill(null);
   let context = normalizeContext();
 
+  function focusHeading() {
+    const heading = app.querySelector('h1');
+    if (!heading || typeof heading.focus !== 'function') return;
+    try {
+      heading.focus({ preventScroll: true });
+    } catch (error) {
+      heading.focus();
+    }
+  }
+
   function renderPersonalization() {
     const selected = new Set(context.selectedNeeds);
     app.innerHTML = `<p class="muted">Paso inicial · Personaliza tu diagnóstico</p><h1 tabindex="-1">¿Qué te gustaría mejorar en tu negocio?</h1><p>Selecciona los aspectos que más te preocupan. Adaptaremos tus prioridades del diagnóstico.</p><fieldset><legend>Selecciona al menos una necesidad</legend><div class="needs-grid">${needs.map((item) => `<label class="option"><input type="checkbox" name="need" value="${item.id}" ${selected.has(item.id) ? 'checked' : ''}>${item.label}</label>`).join('')}</div></fieldset><label class="report-field">Prioridad principal<select name="primary_need"><option value="">Selecciona una prioridad (opcional)</option>${needs.map((item) => `<option value="${item.id}" ${context.primaryNeed === item.id ? 'selected' : ''}>${item.label}</option>`).join('')}</select></label><label class="report-field">Sector o actividad<select name="sector"><option value="">Selecciona un sector (opcional)</option><option value="Alojamiento y turismo">Alojamiento y turismo</option><option value="Restaurante y hostelería">Restaurante y hostelería</option><option value="Comercio local">Comercio local</option><option value="Servicios profesionales">Servicios profesionales</option><option value="Otro">Otro</option></select></label><label class="report-field">Tamaño aproximado<input name="size" maxlength="120" placeholder="Ej. 2-5 personas"></label><p id="notice" role="alert"></p><button id="personalization-next" type="button">Continuar con mi evaluación →</button>`;
@@ -146,13 +157,18 @@
       step = 0;
       renderQuestion();
     });
-    app.querySelector('h1').focus({ preventScroll: true });
+    focusHeading();
   }
 
   function renderQuestion() {
     const area = areas[Math.floor(step / 3)];
     app.innerHTML = `<p class="muted">Pregunta ${step + 1} de 21 · ${area.name}</p><progress max="21" value="${step + 1}" aria-label="Progreso"></progress><h1 tabindex="-1">${area.questions[step % 3]}</h1><fieldset><legend>Elige una respuesta</legend>${Object.entries(answerLabels).map(([value, label]) => `<label class="option"><input type="radio" name="answer" value="${value}" ${answers[step] === value ? 'checked' : ''}>${label}</label>`).join('')}</fieldset><p id="notice" role="alert"></p><div class="actions">${step ? '<button class="secondary" id="back" type="button">Anterior</button>' : ''}<button id="next" type="button">${step === 20 ? 'Ver mis resultados' : 'Siguiente'}</button></div>`;
-    document.getElementById('back')?.addEventListener('click', () => { step -= 1; renderQuestion(); });
+    document.getElementById('back')?.addEventListener('click', () => {
+      const checked = app.querySelector('input[name="answer"]:checked');
+      if (checked) answers[step] = checked.value;
+      step -= 1;
+      renderQuestion();
+    });
     document.getElementById('next').addEventListener('click', () => {
       const checked = app.querySelector('input[name="answer"]:checked');
       if (!checked) {
@@ -162,7 +178,7 @@
       answers[step] = checked.value;
       if (step < 20) { step += 1; renderQuestion(); } else renderResult();
     });
-    app.querySelector('h1').focus({ preventScroll: true });
+    focusHeading();
   }
 
   function renderContextSummary(currentContext) {
@@ -175,7 +191,7 @@
 
   function renderResult() {
     const result = calculateHome7P(answers);
-    app.innerHTML = `<h1>Tu autoevaluación 7P</h1><p>Resultado global: <strong>${result.overallScore === null ? 'No calculable todavía' : `${result.overallScore} / 100`}</strong>. Este resultado se basa en lo que has respondido y no sustituye una revisión de tu negocio.</p>${result.priorities.length ? `<h2>Tus prioridades de mejora</h2><ol>${result.priorities.map((item) => `<li><strong>${item.name}</strong>: ${item.action}</li>`).join('')}</ol>` : '<p>No hay respuestas suficientes para establecer prioridades.</p>'}<h2>Tus siete áreas</h2><ul>${result.scores.map((item) => `<li><strong>${item.name}:</strong> ${item.score === null ? 'pendiente de evaluar' : `${item.score} %`}</li>`).join('')}</ul>${result.unknown.length ? '<p>Las áreas sin respuestas valorables quedan pendientes de evaluar.</p>' : ''}${renderContextSummary(context)}<div class="actions"><button id="print" type="button">Guardar o imprimir</button><button class="secondary" id="restart" type="button">Repetir evaluación</button></div><form id="report-form"><h2>Recibe tu resultado por email</h2><label class="report-field">Tu nombre<input name="name" autocomplete="name" required maxlength="100"></label><label class="report-field">Correo electrónico<input name="email" type="email" autocomplete="email" required maxlength="200"></label><label class="report-field">Nombre del negocio<input name="business" required maxlength="160"></label><label class="report-field checkbox-field"><input name="privacy" type="checkbox" required> Acepto la <a href="/privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</label><label class="report-field checkbox-field"><input name="newsletter" type="checkbox"> Quiero recibir comunicaciones comerciales.</label><button type="submit">Enviar mi informe</button><p id="report-status" role="status" aria-live="polite"></p></form>`;
+    app.innerHTML = `<h1 tabindex="-1">Tu autoevaluación 7P</h1><p>Resultado global: <strong>${result.overallScore === null ? 'No calculable todavía' : `${result.overallScore} / 100`}</strong>. Este resultado se basa en lo que has respondido y no sustituye una revisión de tu negocio.</p>${result.priorities.length ? `<h2>Tus prioridades de mejora</h2><ol>${result.priorities.map((item) => `<li><strong>${item.name}</strong>: ${item.action}</li>`).join('')}</ol>` : '<p>No hay respuestas suficientes para establecer prioridades.</p>'}<h2>Tus siete áreas</h2><ul>${result.scores.map((item) => `<li><strong>${item.name}:</strong> ${item.score === null ? 'pendiente de evaluar' : `${item.score} %`}</li>`).join('')}</ul>${result.unknown.length ? '<p>Las áreas sin respuestas valorables quedan pendientes de evaluar.</p>' : ''}${renderContextSummary(context)}<div class="actions"><button id="print" type="button">Guardar o imprimir</button><button class="secondary" id="restart" type="button">Repetir evaluación</button></div><form id="report-form"><h2>Recibe tu resultado por email</h2><label class="report-field">Tu nombre<input name="name" autocomplete="name" required maxlength="100"></label><label class="report-field">Correo electrónico<input name="email" type="email" autocomplete="email" required maxlength="200"></label><label class="report-field">Nombre del negocio<input name="business" required maxlength="160"></label><label class="report-field checkbox-field"><input name="privacy" type="checkbox" required> Acepto la <a href="/privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</label><label class="report-field checkbox-field"><input name="newsletter" type="checkbox"> Quiero recibir comunicaciones comerciales.</label><button type="submit">Enviar mi informe</button><p id="report-status" role="status" aria-live="polite"></p></form>`;
     document.getElementById('report-form').addEventListener('submit', async (event) => {
       event.preventDefault();
       const form = event.currentTarget;
@@ -193,7 +209,11 @@
         const response = await fetch('/procesar-lead.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         const responseData = await response.json();
         if (!response.ok || !responseData.ok) throw new Error('Solicitud no guardada');
-        if (typeof window.pyme360Track === 'function') window.pyme360Track('generate_lead', { form_name: 'diagnostico_7p_home', lead_source: 'home' });
+        try {
+          if (typeof window.pyme360Track === 'function') window.pyme360Track('generate_lead', { form_name: 'diagnostico_7p_home', lead_source: 'home' });
+        } catch (trackingError) {
+          console.warn('Pyme360 tracking failed after successful lead save.', trackingError);
+        }
         status.textContent = responseData.email_sent ? 'Tu solicitud se ha guardado y el informe ha sido enviado. Revisa también spam o promociones.' : 'Tu solicitud se ha guardado, pero no hemos podido confirmar el envío del informe. Contacta con info@pyme360.online.';
         button.textContent = responseData.email_sent ? 'Informe enviado' : 'Envío no confirmado';
       } catch (error) {
@@ -203,6 +223,7 @@
     });
     document.getElementById('print').addEventListener('click', () => window.print());
     document.getElementById('restart').addEventListener('click', () => { answers.fill(null); context = normalizeContext(); step = 0; renderPersonalization(); });
+    focusHeading();
   }
   document.getElementById('start')?.addEventListener('click', renderPersonalization);
 })();
