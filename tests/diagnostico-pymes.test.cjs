@@ -10,6 +10,8 @@ const api = sandbox.window.pyme360Home7P;
 assert.equal(typeof api.calculateHome7P, 'function');
 assert.equal(typeof api.buildHome7PPayload, 'function');
 assert.ok(Array.isArray(api.needs), 'api.needs debe ser un array');
+assert.equal(api.areas.length, 7, 'el diagnóstico debe conservar sus 7 áreas');
+assert.equal(api.areas.flatMap((area) => area.questions).length, 21, 'el diagnóstico debe conservar sus 21 preguntas');
 const expectedNeedIds = ['ventas', 'web', 'google', 'precios', 'seguimiento', 'publicidad', 'oferta', 'no_lo_tengo_claro'];
 const needIds = api.needs.map((item) => item.id);
 assert.equal(needIds.length, 8);
@@ -99,9 +101,14 @@ assert.equal(completePayload.business_size, '6-10 personas');
 const home = fs.readFileSync('index.html', 'utf8');
 const publicHome = fs.readFileSync('public/index.html', 'utf8');
 const scriptMarkup = fs.readFileSync('assets/diagnostico-pymes.js', 'utf8');
+const ruralHome = fs.readFileSync('alojamientos-rurales/index.html', 'utf8');
+const publicRuralHome = fs.readFileSync('public/alojamientos-rurales/index.html', 'utf8');
+const ruralScript = fs.readFileSync('assets/indice-pyme360.js', 'utf8');
+const publicRuralScript = fs.readFileSync('public/assets/indice-pyme360.js', 'utf8');
 assert.ok(home.indexOf('id="diagnostico"') < home.indexOf('id="problem-title"'), 'diagnóstico debe ser el segundo bloque de la Home');
 assert.doesNotMatch(home, /<section\b(?=[^>]*\bid="contacto-diagnostico"\b)[^>]*>/);
 assert.doesNotMatch(home, /<section\b(?=[^>]*\bclass="[^\"]*\bdiagnosis\b[^\"]*")[^>]*>[\s\S]*?<form\b/);
+assert.doesNotMatch(home, /\bid="start"\b/, 'la Home debe mostrar la primera pregunta sin botón de inicio');
 assert.equal(home, publicHome, 'index.html y public/index.html deben mantener paridad');
 const heroMatch = home.match(/<section\b(?=[^>]*\bclass="[^\"]*\bhero\b[^\"]*\bsection\b[^\"]*")[^>]*>[\s\S]*?<\/section>/);
 assert.ok(heroMatch, 'la Home debe contener el bloque hero');
@@ -113,6 +120,122 @@ assert.match(home, /assets\/diagnostico-pymes-home\.css/);
 assert.match(home, /assets\/diagnostico-pymes\.js/);
 assert.match(home, /id="diagnostico"[^>]*class="section quiz-home"/);
 assert.match(scriptMarkup, /¿Qué te gustaría mejorar en tu negocio\?/);
+assert.doesNotMatch(scriptMarkup, /getElementById\(['"]start['"]\)/, 'el JS no debe depender de un botón de inicio');
+
+function createQuizHarness() {
+  class FakeElement {
+    constructor(tagName, attributes = '') {
+      this.tagName = tagName;
+      this.attributes = attributes;
+      this.listeners = {};
+      this.value = this.readAttribute('value');
+      this.name = this.readAttribute('name');
+      this.id = this.readAttribute('id');
+      this.checked = /\bchecked\b/i.test(attributes);
+      this.disabled = false;
+    }
+
+    readAttribute(name) {
+      const match = this.attributes.match(new RegExp(`\\b${name}="([^"]*)"`, 'i'));
+      return match ? match[1] : '';
+    }
+
+    addEventListener(type, handler) {
+      this.listeners[type] = handler;
+    }
+
+    click() {
+      this.listeners.click?.({ currentTarget: this, preventDefault() {} });
+    }
+
+    focus() {}
+
+    reportValidity() {
+      return true;
+    }
+  }
+
+  class FakeApp extends FakeElement {
+    constructor() {
+      super('div');
+      this._innerHTML = '';
+      this.elements = [];
+      this.byId = new Map();
+    }
+
+    set innerHTML(value) {
+      this._innerHTML = value;
+      this.elements = [];
+      this.byId = new Map();
+      const elementPattern = /<(input|select|button|form|h1|p|progress|fieldset|section)\b([^>]*)>/gi;
+      for (const match of value.matchAll(elementPattern)) {
+        const element = new FakeElement(match[1].toLowerCase(), match[2]);
+        this.elements.push(element);
+        if (element.id) this.byId.set(element.id, element);
+      }
+    }
+
+    get innerHTML() {
+      return this._innerHTML;
+    }
+
+    querySelector(selector) {
+      if (selector.startsWith('#')) return this.byId.get(selector.slice(1)) || null;
+      if (selector === 'h1') return this.elements.find((element) => element.tagName === 'h1') || null;
+      const match = selector.match(/^input\[name="([^"]+)"\](:checked)?$/);
+      if (match) {
+        return this.elements.find((element) => element.tagName === 'input' && element.name === match[1] && (!match[2] || element.checked)) || null;
+      }
+      const selectMatch = selector.match(/^select\[name="([^"]+)"\]$/);
+      if (selectMatch) return this.elements.find((element) => element.tagName === 'select' && element.name === selectMatch[1]) || null;
+      if (selector === 'button[type="submit"]') return this.elements.find((element) => element.tagName === 'button' && element.readAttribute('type') === 'submit') || null;
+      return null;
+    }
+
+    querySelectorAll(selector) {
+      const match = selector.match(/^input\[name="([^"]+)"\]:checked$/);
+      if (!match) return [];
+      return this.elements.filter((element) => element.tagName === 'input' && element.name === match[1] && element.checked);
+    }
+  }
+
+  const app = new FakeApp();
+  const window = {};
+  const document = { getElementById: (id) => id === 'app' ? app : (app.byId.get(id) || null) };
+  vm.runInNewContext(script, { document, window, URLSearchParams, console });
+  return app;
+}
+
+const quizApp = createQuizHarness();
+assert.match(quizApp.innerHTML, /Pregunta 1 de 21/, 'la Home debe arrancar mostrando la primera pregunta');
+const firstAnswer = quizApp.querySelector('input[name="answer"]');
+firstAnswer.checked = true;
+quizApp.querySelector('#next').click();
+assert.match(quizApp.innerHTML, /Pregunta 2 de 21/);
+const secondAnswer = quizApp.querySelector('input[name="answer"]');
+secondAnswer.checked = true;
+quizApp.querySelector('#back').click();
+assert.match(quizApp.innerHTML, /Pregunta 1 de 21/);
+quizApp.querySelector('#next').click();
+assert.equal(quizApp.querySelector('input[name="answer"]:checked').value, secondAnswer.value, 'Anterior debe conservar la respuesta guardada');
+
+for (let question = 2; question <= 21; question += 1) {
+  quizApp.querySelector('input[name="answer"]').checked = true;
+  quizApp.querySelector('#next').click();
+  if (question < 21) assert.match(quizApp.innerHTML, new RegExp(`Pregunta ${question + 1} de 21`));
+}
+assert.match(quizApp.innerHTML, /¿Qué te gustaría mejorar en tu negocio\?/, 'la pregunta 21 debe llevar a la pantalla de contexto');
+quizApp.querySelector('#personalization-next').click();
+assert.match(quizApp.querySelector('#notice').textContent, /Selecciona al menos una necesidad/);
+quizApp.querySelector('input[name="need"]').checked = true;
+quizApp.querySelector('#personalization-next').click();
+assert.match(quizApp.innerHTML, /Tu autoevaluación 7P/, 'el contexto debe continuar al resultado');
+
+assert.equal(ruralHome, publicRuralHome, 'el embudo Rural debe mantener paridad raíz/public');
+assert.equal(ruralScript, publicRuralScript, 'el JS Rural debe mantener paridad raíz/public');
+assert.match(ruralHome, /id="quiz-needs-grid"/, 'el embudo Rural debe conservar la pantalla de necesidades');
+assert.match(ruralHome, /id="quiz-tipo"/, 'el embudo Rural debe conservar el perfil de alojamiento');
+assert.match(ruralHome, /id="quiz-email-form"/, 'el embudo Rural debe conservar su formulario de informe');
 
 const php = fs.readFileSync('procesar-lead.php', 'utf8');
 assert.match(php, /\$source === 'pyme360_7p_home' && !\$privacy_consent/);
