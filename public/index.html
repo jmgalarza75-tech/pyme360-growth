@@ -158,10 +158,12 @@
     }
   </style>
   <style>
+    .hero-panel.p-example { padding: clamp(24px, 3vw, 42px); background: linear-gradient(145deg, rgba(20, 42, 34, .96), rgba(11, 18, 19, .98)); border: 1px solid rgba(95, 220, 152, .3); box-shadow: 0 24px 70px rgba(0,0,0,.35), 0 0 45px rgba(65, 189, 121, .08); border-radius: 20px; }
+    .p-example .p-example-title { margin: 0; max-width: 500px; color: #fff; font-size: clamp(24px, 2.4vw, 36px); line-height: 1.12; letter-spacing: -.03em; }
     .p-example .p-example-bars { display: grid; gap: 12px; margin-top: 20px; }
     .p-example .p-example-row { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 14px; color: #e8f3ed; font-size: 14px; }
-    .p-example .p-example-track { height: 10px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.12); }
-    .p-example .p-example-fill { width: 100%; height: 100%; border-radius: inherit; transform: scaleX(.16); transform-origin: left; background: linear-gradient(90deg, #39b87b, #bde684); animation: p-example-grow 5s ease-in-out var(--delay) infinite; }
+    .p-example .p-example-track { height: 13px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.12); }
+    .p-example .p-example-fill { width: 100%; height: 100%; border-radius: inherit; transform: scaleX(.16); transform-origin: left; background: linear-gradient(90deg, #19a978, #a5e87a); box-shadow: 0 0 14px rgba(102, 222, 140, .4); animation: p-example-grow 5s ease-in-out var(--delay) infinite; }
     @keyframes p-example-grow { 0%, 12% { transform: scaleX(.16); } 70%, 88% { transform: scaleX(1); } 100% { transform: scaleX(.16); } }
     @media (prefers-reduced-motion: reduce) { .p-example .p-example-fill { animation: none; transform: scaleX(.65); } }
   </style>
@@ -202,7 +204,7 @@
       </div>
 
       <div class="hero-panel p-example" role="img" aria-label="Ilustración animada de las siete áreas del diagnóstico.">
-        <div class="panel-topline"><span>Las 7 áreas de tu negocio</span></div>
+        <h2 class="p-example-title">Tu negocio tiene más potencial del que imaginas</h2>
         <div class="p-example-bars" aria-hidden="true">
           <div class="p-example-row"><span>Producto</span><div class="p-example-track"><div class="p-example-fill" style="--delay: 0s"></div></div></div>
           <div class="p-example-row"><span>Precio</span><div class="p-example-track"><div class="p-example-fill" style="--delay: 0.14s"></div></div></div>
