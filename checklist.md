@@ -1101,3 +1101,11 @@ Para referencia de Antigravity y de quien prepare presupuestos; la web solo debe
 - [x] Mantener resultado, payload, informe por correo, paridad raíz/`public/` y embudo Rural sin cambios funcionales.
 - [x] Tests específicos, funnel, formulario, layout, Rural, PHP y diff-check en verde; quedan documentados los fallos históricos ajenos de la suite global.
 - [x] Desplegar la entrada directa en Hostinger, limpiar caché y verificar en producción HTTP 200, pregunta 1 visible, orden del segundo bloque y ausencia de los elementos antiguos.
+
+## Registro 2026-12-03 — Entrada visual del diagnóstico Home
+
+- [x] Añadir entrada del panel desde el fondo con zoom suave y desenfoque breve.
+- [x] Añadir pulso de atención al indicador superior y botón «Siguiente» rojo con brillo, sin modificar la lógica del cuestionario ni Rural.
+- [x] Mantener paridad entre `assets/` y `public/assets/`, con fallback para `prefers-reduced-motion`.
+- [x] Añadir aserciones del diseño al test del diagnóstico Home.
+- [ ] Publicar el commit visual y verificar desde producción que se sirve `diagnostico-pymes-home.css?v=20261203-2`.

@@ -33,7 +33,7 @@ La web pública se despliega mediante Hostinger.
 ## Diagnóstico comercial en la web
 
 - La landing rural presenta la autoevaluación 7P como entrada principal. El usuario ve su resultado y dos prioridades al terminar y puede solicitar el desglose por correo. El CTA «Evaluar mi alojamiento» lleva a `#diagnostico`. En el formulario, «Empezar mi evaluación» inicia el cuestionario. La cabecera del cuestionario presenta el título sin texto adicional y el título se amplía brevemente al aparecer en pantalla, respetando la preferencia de movimiento reducido.
-- La Home ofrece el diagnóstico 7P general como segundo bloque, justo después del hero. Empieza con necesidades y prioridad, continúa con 21 preguntas, muestra el resultado y desbloquea el informe por correo mediante un formulario corto dentro del mismo bloque.
+- La Home ofrece el diagnóstico 7P general como segundo bloque, justo después del hero. Empieza directamente con la pregunta 1 de 21, muestra el contexto comercial después del cuestionario, el resultado y el informe por correo mediante un formulario corto dentro del mismo bloque. La entrada del panel usa zoom desde el fondo, el indicador superior tiene un pulso de atención y el botón «Siguiente» usa un brillo rojo; todo se desactiva con `prefers-reduced-motion`.
 
 ## Arquitectura de Alojamientos Rurales (`/alojamientos-rurales/`)
 - **Hero Panorámico Full-Width**: Imagen panorámica rural de fondo a pantalla completa (`assets/indice/hero-rural-panoramica.jpg`) con gradiente oscuro atmosférico de alto contraste.

@@ -105,6 +105,8 @@ const ruralHome = fs.readFileSync('alojamientos-rurales/index.html', 'utf8');
 const publicRuralHome = fs.readFileSync('public/alojamientos-rurales/index.html', 'utf8');
 const ruralScript = fs.readFileSync('assets/indice-pyme360.js', 'utf8');
 const publicRuralScript = fs.readFileSync('public/assets/indice-pyme360.js', 'utf8');
+const homeStyles = fs.readFileSync('assets/diagnostico-pymes-home.css', 'utf8');
+const publicHomeStyles = fs.readFileSync('public/assets/diagnostico-pymes-home.css', 'utf8');
 assert.ok(home.indexOf('id="diagnostico"') < home.indexOf('id="problem-title"'), 'diagnóstico debe ser el segundo bloque de la Home');
 assert.doesNotMatch(home, /<section\b(?=[^>]*\bid="contacto-diagnostico")[^>]*>/);
 assert.doesNotMatch(home, /<section\b(?=[^>]*\bclass="[^\"]*\bdiagnosis\b[^\"]*")[^>]*>[\s\S]*?<form\b/);
@@ -121,6 +123,14 @@ assert.match(home, /<link\b(?=[^>]*\bhref=["']assets\/diagnostico-pymes-home\.cs
 assert.match(home, /<script\b(?=[^>]*\bsrc=["']assets\/diagnostico-pymes\.js(?:\?[^"']*)?["'])[^>]*>/);
 assert.match(diagnosticSection[0], /^<section\b(?=[^>]*\bid="diagnostico"(?=\s|>))(?=[^>]*\bclass="section quiz-home"(?:\s|>))[^>]*>/);
 assert.match(scriptMarkup, /¿Qué te gustaría mejorar en tu negocio\?/);
+assert.match(homeStyles, /@keyframes\s+quiz-panel-enter/);
+assert.match(homeStyles, /\.quiz-panel\s*\{[^}]*animation:[^;]*quiz-panel-enter/);
+assert.match(homeStyles, /@keyframes\s+quiz-kicker-attention/);
+assert.match(homeStyles, /\.quiz-home \.muted\s*\{[^}]*animation:[^;]*quiz-kicker-attention/);
+assert.match(homeStyles, /#next\s*\{[^}]*background:\s*linear-gradient/);
+assert.match(homeStyles, /@keyframes\s+quiz-next-pulse/);
+assert.match(homeStyles, /prefers-reduced-motion/);
+assert.equal(homeStyles, publicHomeStyles, 'los estilos del diagnóstico deben mantener paridad raíz/public');
 
 const appFallbackMatch = diagnosticSection[0].match(/<div\b(?=[^>]*\bid="app"(?=\s|>))[^>]*>([\s\S]*?)<\/div>/);
 assert.ok(appFallbackMatch, 'el bloque del diagnóstico debe contener #app');
