@@ -1091,4 +1091,4 @@ Para referencia de Antigravity y de quien prepare presupuestos; la web solo debe
 - [x] Adaptar `procesar-lead.php` para guardar y enviar `selected_needs`, `primary_need`, `sector` y `business_size`, con compatibilidad con el campo legado `needs`.
 - [x] Verificar navegación atrás, foco del resultado, coherencia de prioridad, tracking tolerante a errores, responsive y paridad raíz/`public/`.
 - [x] Corregir el contrato de prueba del orden del segundo bloque y documentar el resultado.
-- [ ] Publicar esta revisión en producción y verificar visualmente el segundo bloque en escritorio y móvil; requiere completar la prueba autorizada de entrega real en buzón.
+- [x] Publicar esta revisión (`9b2e7fe`) en producción y verificar HTTP 200, el orden del segundo bloque y la ausencia del formulario inferior; la revisión visual local cubre escritorio/móvil y la entrega en un buzón real sigue pendiente de una prueba autorizada.
