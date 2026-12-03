@@ -225,5 +225,5 @@
     document.getElementById('restart').addEventListener('click', () => { answers.fill(null); context = normalizeContext(); step = 0; renderPersonalization(); });
     focusHeading();
   }
-  document.getElementById('start')?.addEventListener('click', renderPersonalization);
+  renderQuestion();
 })();

@@ -271,10 +271,18 @@
 
     <section id="diagnostico" class="section quiz-home" aria-label="Autoevaluación 7P">
       <div class="quiz-panel" id="app">
-        <p class="eyebrow">Diagnóstico gratuito</p>
-        <h2>Evalúa la gestión comercial de tu negocio</h2>
-        <p>Responde 21 preguntas y descubre tus prioridades de mejora.</p>
-        <button id="start" type="button">Empezar mi evaluación</button>
+        <p class="muted">Pregunta 1 de 21 · Producto o servicio</p>
+        <progress max="21" value="1" aria-label="Progreso"></progress>
+        <h1 tabindex="-1">¿Tienes claro quién es tu cliente ideal?</h1>
+        <fieldset>
+          <legend>Elige una respuesta</legend>
+          <label class="option"><input type="radio" name="answer" value="0">Todavía no</label>
+          <label class="option"><input type="radio" name="answer" value="1">En parte</label>
+          <label class="option"><input type="radio" name="answer" value="2">Sí</label>
+          <label class="option"><input type="radio" name="answer" value="na">No lo sé o no aplica</label>
+        </fieldset>
+        <p id="notice" role="alert"></p>
+        <div class="actions"><button id="next" type="button">Siguiente</button></div>
       </div>
     </section>
 
