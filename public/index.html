@@ -161,6 +161,11 @@
     .projects-home.section { width: 100%; max-width: none; padding: 0; }
     .portfolio-scroll-area { position: relative; }
     .portfolio-sticky { display: flex; flex-direction: column; justify-content: center; overflow: hidden; padding: 70px 0; }
+    .portfolio-heading { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; }
+    .portfolio-heading h2 { margin: 0; }
+    .portfolio-nav { display: flex; gap: 10px; }
+    .portfolio-nav button { width: 48px; height: 48px; border: 1px solid #63917a; border-radius: 50%; background: #193329; color: white; font-size: 22px; cursor: pointer; }
+    .portfolio-nav button:hover, .portfolio-nav button:focus-visible { background: #2b5943; outline-offset: 3px; }
     .portfolio-carousel { width: 100%; margin: 24px auto 0; }
     .portfolio-track { display: flex; gap: clamp(20px, 3vw, 48px); overflow-x: auto; padding: 8px clamp(20px, 4vw, 64px) 18px; scrollbar-width: none; }
     .portfolio-track::-webkit-scrollbar { display: none; }
@@ -434,7 +439,7 @@
 
 
     <section class="projects-home section" aria-labelledby="projects-home-title">
-      <div class="portfolio-scroll-area"><div class="portfolio-sticky"><div class="section-heading"><h2 id="projects-home-title">Últimos trabajos</h2></div>
+      <div class="portfolio-scroll-area"><div class="portfolio-sticky"><div class="section-heading portfolio-heading"><h2 id="projects-home-title">Últimos trabajos</h2><div class="portfolio-nav"><button type="button" class="portfolio-prev" aria-label="Trabajo anterior">←</button><button type="button" class="portfolio-next" aria-label="Trabajo siguiente">→</button></div></div>
       <div class="portfolio-carousel" role="region" aria-label="Últimos trabajos">
         <div class="portfolio-track" tabindex="0" aria-label="Desliza para ver los trabajos">
         <article class="portfolio-slide">
@@ -638,6 +643,16 @@
           requestAnimationFrame(update);
         }
       }
+      function move(direction) {
+        const slides = Array.from(track.querySelectorAll(".portfolio-slide"));
+        const base = slides[0].offsetLeft;
+        const nearest = slides.reduce((best, slide, index) =>
+          Math.abs(slide.offsetLeft - base - track.scrollLeft) < Math.abs(slides[best].offsetLeft - base - track.scrollLeft) ? index : best, 0);
+        const next = Math.max(0, Math.min(slides.length - 1, nearest + direction));
+        track.scrollTo({ left: slides[next].offsetLeft - base, behavior: reducedMotion.matches ? "auto" : "smooth" });
+      }
+      area.querySelector(".portfolio-prev").addEventListener("click", () => move(-1));
+      area.querySelector(".portfolio-next").addEventListener("click", () => move(1));
       window.addEventListener("scroll", schedule, { passive: true });
       window.addEventListener("resize", schedule);
       reducedMotion.addEventListener("change", schedule);
