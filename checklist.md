@@ -1068,3 +1068,5 @@ Para referencia de Antigravity y de quien prepare presupuestos; la web solo debe
 
 - [x] Alinear titular, CTA y promesa de la landing rural con la autoevaluación 7P y su resultado inmediato.
 - [ ] Verificar el 7P para pymes y la entrega de su informe antes de activar la nueva cabecera de la Home.
+
+- [ ] Implementar y verificar el cuestionario 7P general de la Home y la entrega del informe adaptado a pymes.

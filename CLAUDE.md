@@ -190,3 +190,5 @@ gba(14, 25, 21, 0.9)), bordes sutiles en #2fbf71 y badges de confianza física e
   - Creación de suite `tests/commercial-funnel.test.cjs`.
   - Batería completa de 29 tests (25 suites) en verde.
   - Paridad byte a byte exacta verificada entre ficheros raíz y `public/`.
+
+- La Home presenta el servicio online en español con base en Tenerife. El formulario 7P general y su informe siguen pendientes de implementación y verificación.
