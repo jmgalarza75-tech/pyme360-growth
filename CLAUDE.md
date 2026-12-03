@@ -208,3 +208,5 @@ gba(14, 25, 21, 0.9)), bordes sutiles en #2fbf71 y badges de confianza física e
 - La cinta de últimos trabajos también incluye dos botones circulares junto al título para avanzar y retroceder.
 
 - Las cuatro tarjetas de la sección de proceso aparecen en orden con zoom al entrar en pantalla, con números dorados y animación respetuosa con la preferencia de movimiento reducido.
+
+- Las tarjetas del proceso giran al pasar el cursor cuando el usuario permite animaciones.
