@@ -158,6 +158,16 @@
     }
   </style>
   <style>
+    #sistema .module-grid article > span { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; color: #281c08; background: linear-gradient(145deg, #ffe09a, #ce8b26); box-shadow: 0 5px 18px rgba(225, 168, 70, .3); font-weight: 800; font-size: 15px; }
+    #sistema .module-grid article strong { font-size: clamp(22px, 2vw, 27px) !important; }
+    @media (prefers-reduced-motion: no-preference) {
+      #sistema .module-grid.is-ready article { opacity: 0; transform: scale(.45); }
+      #sistema .module-grid.is-visible article { animation: system-card-arrive .7s cubic-bezier(.18,.75,.22,1) both; }
+      #sistema .module-grid.is-visible article:nth-child(2) { animation-delay: .18s; }
+      #sistema .module-grid.is-visible article:nth-child(3) { animation-delay: .36s; }
+      #sistema .module-grid.is-visible article:nth-child(4) { animation-delay: .54s; }
+      @keyframes system-card-arrive { from { opacity: 0; transform: scale(.45); } to { opacity: 1; transform: scale(1); } }
+    }
     .projects-home.section { width: 100%; max-width: none; padding: 0; }
     .portfolio-scroll-area { position: relative; }
     .portfolio-sticky { display: flex; flex-direction: column; justify-content: center; overflow: hidden; padding: 70px 0; }
@@ -198,6 +208,7 @@
     @keyframes p-example-grow { 0%, 12% { transform: scaleX(.16); } 70%, 88% { transform: scaleX(1); } 100% { transform: scaleX(.16); } }
     @media (prefers-reduced-motion: reduce) { .p-example .p-example-fill { animation: none; transform: scaleX(.65); } }
   </style>
+<link rel="stylesheet" href="assets/diagnostico-pymes-home.css?v=20261203-1">
 </head>
 <body>
   <header class="site-header">
@@ -229,7 +240,7 @@
         <h1>Haz que más clientes encuentren y contacten con tu negocio</h1>
         <p class="hero-lede">Mejoramos tu web y tu presencia en Google para que más personas encuentren tu negocio. También te ayudamos a dar seguimiento a sus consultas.</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="#diagnostico">Solicitar diagnóstico gratuito</a>
+          <a class="button button-primary" href="#diagnostico">Empezar mi diagnóstico</a>
           <a class="button button-secondary" href="#proceso">Ver cómo funciona</a>
         </div>
       </div>
@@ -245,6 +256,15 @@
           <div class="p-example-row"><span>Procesos</span><div class="p-example-track"><div class="p-example-fill" style="--delay: 0.7000000000000001s"></div></div></div>
           <div class="p-example-row"><span>Evidencia</span><div class="p-example-track"><div class="p-example-fill" style="--delay: 0.8400000000000001s"></div></div></div>
         </div>
+      </div>
+    </section>
+
+    <section id="diagnostico" class="section quiz-home" aria-label="Autoevaluación 7P">
+      <div class="quiz-panel" id="app">
+        <p class="eyebrow">Diagnóstico gratuito</p>
+        <h2>Evalúa la gestión comercial de tu negocio</h2>
+        <p>Responde 21 preguntas y descubre tus prioridades de mejora.</p>
+        <button id="start" type="button">Empezar mi evaluación</button>
       </div>
     </section>
 
@@ -523,7 +543,7 @@
       </div>
     </section>
 
-    <section id="diagnostico" class="diagnosis section">
+    <section id="contacto-diagnostico" class="diagnosis section">
       <div class="diagnosis-copy">
         <p class="eyebrow">Diagnóstico gratuito</p>
         <h2>Descubre dónde está perdiendo oportunidades tu negocio</h2>
@@ -621,6 +641,7 @@
   </footer>
 
   <script src="assets/pyme360-public.js?v=20261024-1"></script>
+  <script src="assets/diagnostico-pymes.js?v=20261203-1" defer></script>
   <script>
     (() => {
       const area = document.querySelector(".portfolio-scroll-area");
@@ -657,6 +678,20 @@
       window.addEventListener("resize", schedule);
       reducedMotion.addEventListener("change", schedule);
       schedule();
+    })();
+  </script>
+  <script>
+    (() => {
+      const grid = document.querySelector("#sistema .module-grid");
+      if (!grid || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      grid.classList.add("is-ready");
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          grid.classList.add("is-visible");
+          observer.disconnect();
+        }
+      }, { threshold: .12 });
+      observer.observe(grid);
     })();
   </script>
 </body>
