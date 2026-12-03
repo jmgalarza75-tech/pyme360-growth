@@ -206,3 +206,5 @@ gba(14, 25, 21, 0.9)), bordes sutiles en #2fbf71 y badges de confianza física e
 - La sección de últimos trabajos se desplaza normalmente con la página mientras la cinta avanza en horizontal.
 
 - La cinta de últimos trabajos también incluye dos botones circulares junto al título para avanzar y retroceder.
+
+- Diagnóstico 7P para pymes: existe un prototipo aislado en `diagnostico-pymes/` con resultados locales; no está conectado a la Home ni envía informes. Consultar `checklist.md` para los pendientes antes de activarlo.
