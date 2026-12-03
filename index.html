@@ -158,6 +158,16 @@
     }
   </style>
   <style>
+    #sistema .module-grid article { padding: 0 !important; perspective: 1000px; }
+    #sistema .system-flip { display: block; width: 100%; min-height: 210px; height: 100%; padding: 0; border: 0; border-radius: 16px; background: transparent; color: white; cursor: pointer; font: inherit; text-align: center; }
+    #sistema .system-flip:focus-visible { outline: 3px solid #e8ba60; outline-offset: 4px; }
+    #sistema .system-flip-inner { display: grid; height: 100%; min-height: 210px; transform-style: preserve-3d; transition: transform .65s ease; }
+    #sistema .system-flip-front, #sistema .system-flip-back { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 26px; border-radius: 16px; backface-visibility: hidden; }
+    #sistema .system-flip-back { transform: rotateY(180deg); color: #e8f4ec; background: #204332; font-size: 18px; line-height: 1.5; }
+    #sistema .system-number { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; color: #281c08; background: linear-gradient(145deg, #ffe09a, #ce8b26); box-shadow: 0 5px 18px rgba(225, 168, 70, .3); font-weight: 800; font-size: 15px; }
+    #sistema .system-flip.is-flipped .system-flip-inner { transform: rotateY(180deg); }
+    @media (hover: hover) { #sistema .system-flip:hover .system-flip-inner { transform: rotateY(180deg); } }
+    @media (prefers-reduced-motion: reduce) { #sistema .system-flip-inner { transition: none; } }
     #sistema .module-grid article > span { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; color: #281c08; background: linear-gradient(145deg, #ffe09a, #ce8b26); box-shadow: 0 5px 18px rgba(225, 168, 70, .3); font-weight: 800; font-size: 15px; }
     #sistema .module-grid article strong { font-size: clamp(22px, 2vw, 27px) !important; }
     @media (prefers-reduced-motion: no-preference) {
@@ -167,10 +177,6 @@
       #sistema .module-grid.is-visible article:nth-child(3) { animation-delay: .36s; }
       #sistema .module-grid.is-visible article:nth-child(4) { animation-delay: .54s; }
       @keyframes system-card-arrive { from { opacity: 0; transform: scale(.45); } to { opacity: 1; transform: scale(1); } }
-      @media (hover: hover) {
-        #sistema .module-grid.is-visible article:hover { animation: system-card-spin .8s ease-in-out both; }
-        @keyframes system-card-spin { from { opacity: 1; transform: perspective(1000px) rotateY(0deg); } to { opacity: 1; transform: perspective(1000px) rotateY(360deg); } }
-      }
     }
     .projects-home.section { width: 100%; max-width: none; padding: 0; }
     .portfolio-scroll-area { position: relative; }
@@ -374,10 +380,10 @@
         <p>Analizamos tu negocio, acordamos las prioridades y te acompañamos para ponerlas en marcha.</p>
       </div>
       <div class="module-grid">
-        <article><span>01</span><strong>Conocemos tu negocio</strong><p>Revisamos tu presencia online y cómo llegan y contactan tus clientes.</p></article>
-        <article><span>02</span><strong>Marcamos las prioridades</strong><p>Te proponemos acciones concretas y acordamos por dónde empezar.</p></article>
-        <article><span>03</span><strong>Ponemos el plan en marcha</strong><p>Trabajamos contigo en las mejoras y campañas que hayamos acordado.</p></article>
-        <article><span>04</span><strong>Revisamos los avances</strong><p>Medimos los resultados y ajustamos las siguientes acciones contigo.</p></article>
+        <article><button type="button" class="system-flip" aria-expanded="false" aria-label="Conocemos tu negocio. Mostrar explicación"><span class="system-flip-inner"><span class="system-flip-front"><span class="system-number">01</span><strong>Conocemos tu negocio</strong></span><span class="system-flip-back"><span>Revisamos tu presencia online y cómo llegan y contactan tus clientes.</span></span></span></button></article>
+        <article><button type="button" class="system-flip" aria-expanded="false" aria-label="Marcamos las prioridades. Mostrar explicación"><span class="system-flip-inner"><span class="system-flip-front"><span class="system-number">02</span><strong>Marcamos las prioridades</strong></span><span class="system-flip-back"><span>Te proponemos acciones concretas y acordamos por dónde empezar.</span></span></span></button></article>
+        <article><button type="button" class="system-flip" aria-expanded="false" aria-label="Ponemos el plan en marcha. Mostrar explicación"><span class="system-flip-inner"><span class="system-flip-front"><span class="system-number">03</span><strong>Ponemos el plan en marcha</strong></span><span class="system-flip-back"><span>Trabajamos contigo en las mejoras y campañas que hayamos acordado.</span></span></span></button></article>
+        <article><button type="button" class="system-flip" aria-expanded="false" aria-label="Revisamos los avances. Mostrar explicación"><span class="system-flip-inner"><span class="system-flip-front"><span class="system-number">04</span><strong>Revisamos los avances</strong></span><span class="system-flip-back"><span>Medimos los resultados y ajustamos las siguientes acciones contigo.</span></span></span></button></article>
       </div>
     </section>
 
@@ -686,6 +692,14 @@
       }, { threshold: .12 });
       observer.observe(grid);
     })();
+  </script>
+  <script>
+    document.querySelectorAll("#sistema .system-flip").forEach((card) => {
+      card.addEventListener("click", () => {
+        const flipped = card.classList.toggle("is-flipped");
+        card.setAttribute("aria-expanded", String(flipped));
+      });
+    });
   </script>
 </body>
 </html>

@@ -210,3 +210,5 @@ gba(14, 25, 21, 0.9)), bordes sutiles en #2fbf71 y badges de confianza física e
 - Las cuatro tarjetas de la sección de proceso aparecen en orden con zoom al entrar en pantalla, con números dorados y animación respetuosa con la preferencia de movimiento reducido.
 
 - Las tarjetas del proceso giran al pasar el cursor cuando el usuario permite animaciones.
+
+- Las tarjetas del proceso muestran título y número delante, y explicación detrás al pasar el cursor o pulsar; son operables con teclado.
