@@ -1065,3 +1065,6 @@ Para referencia de Antigravity y de quien prepare presupuestos; la web solo debe
 - [x] **Batería de Tests Completa:** Creado `tests/commercial-funnel.test.cjs`. Los 29 tests en 25 suites pasan al 100% en verde.
 - [x] **Paridad 100%:** Byte a byte entre raíz y `public/`.
 - [ ] **Despliegue a Producción:** Pendiente de autorización explícita de José María.
+
+- [x] Alinear titular, CTA y promesa de la landing rural con la autoevaluación 7P y su resultado inmediato.
+- [ ] Verificar el 7P para pymes y la entrega de su informe antes de activar la nueva cabecera de la Home.

@@ -30,6 +30,11 @@ El repositorio está conectado a GitHub:
 
 La web pública se despliega mediante Hostinger.
 
+## Diagnóstico comercial en la web
+
+- La landing rural presenta la autoevaluación 7P como entrada principal. El usuario ve su resultado y dos prioridades al terminar y puede solicitar el desglose por correo. El CTA «Evaluar mi alojamiento» lleva a `#diagnostico`.
+- La Home ofrece una revisión digital bajo solicitud. El titular y el CTA del 7P general se activarán cuando su cuestionario y la entrega del informe estén verificados.
+
 ## Arquitectura de Alojamientos Rurales (`/alojamientos-rurales/`)
 - **Hero Panorámico Full-Width**: Imagen panorámica rural de fondo a pantalla completa (`assets/indice/hero-rural-panoramica.jpg`) con gradiente oscuro atmosférico de alto contraste.
 - **Entrada con animación Zoom In (`@keyframes heroZoomIn`)**: Titular editorial centrado (`analizamos qué falla y VENDEMOS MEJOR TU ALOJAMIENTO`), píldora kicker (`Tu acompañamiento comercial y digital`), texto explicativo y CTAs primarios.
