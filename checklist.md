@@ -1079,5 +1079,5 @@ Para referencia de Antigravity y de quien prepare presupuestos; la web solo debe
 - [x] Confirmar payload, validación, guardado HTTP 201 y plantilla de correo para administración y usuario.
 - [x] Revisar el bloque como segundo bloque de la Home en escritorio y reglas responsive para móvil.
 - [x] Verificar paridad raíz/`public/`, sintaxis PHP y tests del diagnóstico.
-- [ ] Verificar entrega real en un buzón de producción con una prueba autorizada.
-- [ ] Publicar en producción y comprobar la Home desplegada después del cierre de los cinco fallos preexistentes de la base actual.
+- [ ] Verificar entrega real en un buzón de producción con una prueba autorizada; la prueba local deja constancia de HTTP 201, pero el entorno local desactiva el correo.
+- [x] Publicar `7a49ea6` en producción y comprobar HTTP 200, carga del JS y orden del segundo bloque de la Home.
