@@ -194,3 +194,5 @@ gba(14, 25, 21, 0.9)), bordes sutiles en #2fbf71 y badges de confianza física e
 - La Home presenta el servicio online en español con base en Tenerife. El formulario 7P general y su informe siguen pendientes de implementación y verificación.
 
 - La tarjeta principal de la Home muestra una ilustración animada de las siete P, sin representar un resultado real del visitante.
+
+- La Home presenta proyectos en los que trabaja Pyme360: CIT Sur (web en desarrollo), Equalis Consultoría Canaria, Roam Retreats, Home4Escape y FARO, según indicación de José.

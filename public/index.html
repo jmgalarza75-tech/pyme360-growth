@@ -158,6 +158,11 @@
     }
   </style>
   <style>
+    .projects-home .section-heading { text-align: center; }
+    .projects-home-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; max-width: 1050px; margin: 30px auto 0; }
+    .projects-home-grid article { flex: 1 1 180px; padding: 22px; text-align: center; border: 1px solid rgba(113,197,149,.28); border-radius: 14px; background: #15241d; color: #fff; }
+    .projects-home-grid strong, .projects-home-grid span { display: block; }
+    .projects-home-grid span { margin-top: 8px; color: #c9ded1; font-size: 14px; }
     #sistema .section-heading > p:not(.eyebrow) { color: #d3e2d9 !important; }
     #sistema .module-grid article { text-align: left; padding: 28px; border: 1px solid rgba(113, 197, 149, .28); border-radius: 16px; background: linear-gradient(145deg, #1a2e27, #111e19); }
     #sistema .module-grid article strong { display: block; color: #fff; font-size: 20px; margin: 12px 0; }
@@ -411,16 +416,17 @@
     </section>
 
 
-    <section class="trust-about section" aria-labelledby="trust-title">
-      <div class="trust-about-card">
-        <p class="eyebrow">Quién está detrás</p>
-        <h2 id="trust-title">Consultoría ejecutiva y marketing digital con base en Tenerife</h2>
-        <p class="trust-about-lead">Pyme360 Growth es un servicio operado por Roam Retreats (CIF B16392094, Tigaday I, Águilas del Teide, 38640 Arona, Tenerife). Con base en Tenerife, trabajamos de forma presencial en Canarias y online con pymes y alojamientos de habla hispana, analizando su posicionamiento, captación y oportunidades de mejora.</p>
-        <div class="trust-badges">
-          <span class="trust-badge">📍 Sede física en Tenerife · Islas Canarias</span>
-          <span class="trust-badge">🏢 Operado por Roam Retreats · CIF B16392094</span>
-          <span class="trust-badge">🤝 Trato directo con dirección comercial</span>
-        </div>
+    <section class="projects-home section" aria-labelledby="projects-home-title">
+      <div class="section-heading">
+        <p class="eyebrow">Nuestro trabajo</p>
+        <h2 id="projects-home-title">Proyectos en los que trabajamos</h2>
+      </div>
+      <div class="projects-home-grid">
+        <article><strong>CIT Sur</strong><span>Web en desarrollo</span></article>
+        <article><strong>Equalis Consultoría Canaria</strong></article>
+        <article><strong>Roam Retreats</strong></article>
+        <article><strong>Home4Escape</strong></article>
+        <article><strong>FARO</strong></article>
       </div>
     </section>
 
