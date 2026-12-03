@@ -192,6 +192,7 @@ gba(14, 25, 21, 0.9)), bordes sutiles en #2fbf71 y badges de confianza física e
   - Paridad byte a byte exacta verificada entre ficheros raíz y `public/`.
 
 - La Home presenta el servicio online en español con base en Tenerife y el diagnóstico 7P general ya está implementado y documentado en el bloque `#diagnostico`.
+- El diagnóstico 7P de la Home empieza directamente en la pregunta 1. La captura de necesidades, prioridad, sector y tamaño se solicita después de la pregunta 21, antes del resultado y del formulario de informe; la necesidad es obligatoria y el resto opcional.
 
 - La tarjeta principal de la Home muestra una ilustración animada de las siete P, sin representar un resultado real del visitante.
 
@@ -224,3 +225,4 @@ gba(14, 25, 21, 0.9)), bordes sutiles en #2fbf71 y badges de confianza física e
 - La suite nueva `tests/diagnostico-pymes.test.cjs`, `php -l procesar-lead.php` y `git diff --check` pasan. En `origin/main` permanecen cinco fallos preexistentes de contratos visuales desalineados con esa base (`hero-panel-hover`, `process-orbit`, `meta-pixel-safe`, `indice-form`, `on-page-contract`).
 - Publicado en `origin/main` como `7a49ea6`; la comprobación pública del 2026-12-03 devuelve HTTP 200, carga `assets/diagnostico-pymes.js?v=20261203-1` y confirma que `id="diagnostico"` precede a `id="problem-title"`.
 - La revisión final publicada como `9b2e7fe` personaliza la entrada para pymes, elimina el formulario largo inferior y persiste el contexto inicial (`selected_needs`, `primary_need`, `business_size`) con migración SQL para instalaciones existentes. La comprobación pública devuelve HTTP 200, confirma el segundo bloque y no encuentra `#contacto-diagnostico`; la entrega en un buzón real sigue pendiente de una prueba autorizada.
+- La revisión posterior mantiene `#diagnostico` como segundo bloque, elimina la pantalla inicial y arranca directamente en la pregunta 1; tras la 21 pide el contexto comercial y conserva navegación atrás, reinicio, scoring, payload y entrega del informe.

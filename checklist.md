@@ -1092,3 +1092,11 @@ Para referencia de Antigravity y de quien prepare presupuestos; la web solo debe
 - [x] Verificar navegación atrás, foco del resultado, coherencia de prioridad, tracking tolerante a errores, responsive y paridad raíz/`public/`.
 - [x] Corregir el contrato de prueba del orden del segundo bloque y documentar el resultado.
 - [x] Publicar esta revisión (`9b2e7fe`) en producción y verificar HTTP 200, el orden del segundo bloque y la ausencia del formulario inferior; la revisión visual local cubre escritorio/móvil y la entrega en un buzón real sigue pendiente de una prueba autorizada.
+
+## Registro 2026-12-03 — Entrada directa en la pregunta 1
+
+- [x] Hacer que el segundo bloque de la Home abra directamente en la pregunta 1 de 21, sin pantalla intermedia ni botón de inicio.
+- [x] Mover la captura de necesidades, prioridad, sector y tamaño a después de la pregunta 21; mantener la necesidad como único dato obligatorio.
+- [x] Verificar que «Anterior» desde el contexto conserva la respuesta 21 y que «Repetir evaluación» vuelve a la pregunta 1 limpiando el estado.
+- [x] Mantener resultado, payload, informe por correo, paridad raíz/`public/` y embudo Rural sin cambios funcionales.
+- [x] Tests específicos, funnel, formulario, layout, Rural, PHP y diff-check en verde; quedan documentados los fallos históricos ajenos de la suite global.
