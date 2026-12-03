@@ -11,6 +11,45 @@
     { name: 'Evidencia física y digital', action: 'Revisa si tu web, tus imágenes y tus reseñas transmiten confianza y muestran información actualizada.', questions: ['¿Tu presencia digital transmite una imagen profesional y coherente?', '¿Muestras pruebas de confianza, como reseñas o ejemplos reales?', '¿La información que ve el cliente está actualizada y es clara?'] }
   ];
 
+  const needs = [
+    { id: 'ventas', label: 'Conseguir más ventas y reservas.' },
+    { id: 'web', label: 'Mejorar mi página web y la conversión.' },
+    { id: 'google', label: 'Aparecer mejor en Google.' },
+    { id: 'precios', label: 'Mejorar precios y rentabilidad.' },
+    { id: 'seguimiento', label: 'Organizar el seguimiento de contactos.' },
+    { id: 'publicidad', label: 'Mejorar publicidad y redes.' },
+    { id: 'oferta', label: 'Definir mejor la oferta.' },
+    { id: 'no_lo_tengo_claro', label: 'Todavía no lo tengo claro.' }
+  ];
+
+  const needById = new Map(needs.map((item) => [item.id, item]));
+
+  function cleanContext(value) {
+    return String(value ?? '').trim().slice(0, 120);
+  }
+
+  function normalizeNeedIds(values) {
+    const source = Array.isArray(values) ? values : [];
+    const seen = new Set();
+    return source.filter((value) => {
+      const id = String(value);
+      if (!needById.has(id) || seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    }).slice(0, needs.length);
+  }
+
+  function normalizeContext(context = {}) {
+    const selectedNeeds = normalizeNeedIds(context.selectedNeeds);
+    const primaryNeed = needById.has(String(context.primaryNeed || '')) ? String(context.primaryNeed) : '';
+    return {
+      selectedNeeds,
+      primaryNeed,
+      sector: cleanContext(context.sector),
+      size: cleanContext(context.size)
+    };
+  }
+
   const answerLabels = { '0': 'Todavía no', '1': 'En parte', '2': 'Sí', na: 'No lo sé o no aplica' };
 
   function calculateHome7P(values) {
@@ -26,7 +65,10 @@
     return { answers, scores, overallScore, priorities, unknown: scores.filter((item) => item.score === null) };
   }
 
-  function buildHome7PReport(result) {
+  function buildHome7PReport(result, context = {}) {
+    const normalized = normalizeContext(context);
+    const selectedLabels = normalized.selectedNeeds.map((id) => needById.get(id).label).join(', ');
+    const primaryLabel = normalized.primaryNeed ? needById.get(normalized.primaryNeed).label : '';
     const lines = [
       'AUTOEVALUACIÓN COMERCIAL 7P',
       `RESULTADO GLOBAL: ${result.overallScore === null ? 'N/D' : result.overallScore} / 100`,
@@ -35,6 +77,11 @@
     ];
     if (result.priorities.length) result.priorities.forEach((item, index) => lines.push(`${index + 1}. ${item.name} (${item.score} %): ${item.action}`));
     else lines.push('No hay respuestas valorables suficientes para establecer prioridades.');
+    lines.push('', 'NECESIDADES DECLARADAS:');
+    lines.push(`- Prioridades seleccionadas: ${selectedLabels || 'No especificadas'}`);
+    lines.push(`- Prioridad principal: ${normalized.primaryNeed ? `${normalized.primaryNeed} — ${primaryLabel}` : 'No especificada'}`);
+    lines.push(`- Sector: ${normalized.sector || 'No especificado'}`);
+    lines.push(`- Tamaño del negocio: ${normalized.size || 'No especificado'}`);
     lines.push('', 'DESGLOSE DE LAS 7 ÁREAS:');
     result.scores.forEach((item) => {
       lines.push(`- ${item.name}: ${item.score === null ? 'pendiente de evaluar' : `${item.score} %`}`);
@@ -45,6 +92,7 @@
   }
 
   function buildHome7PPayload(values, result, search = '') {
+    const normalized = normalizeContext(values);
     const utms = {};
     const params = new URLSearchParams(search || '');
     ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach((key) => {
@@ -55,21 +103,51 @@
       name: String(values.name || '').trim(),
       email: String(values.email || '').trim(),
       business_name: String(values.business || '').trim(),
-      sector: 'Diagnóstico comercial 7P',
-      problem: buildHome7PReport(result),
+      sector: normalized.sector || 'Diagnóstico comercial 7P',
+      problem: buildHome7PReport(result, normalized),
       score_100: result.overallScore,
       newsletter_consent: Boolean(values.newsletter),
       privacy_consent: Boolean(values.privacy),
+      selected_needs: normalized.selectedNeeds,
+      primary_need: normalized.primaryNeed,
+      business_size: normalized.size,
       utms
     };
   }
 
   const app = document.getElementById('app');
-  if (typeof window !== 'undefined') window.pyme360Home7P = { areas, calculateHome7P, buildHome7PReport, buildHome7PPayload };
+  if (typeof window !== 'undefined') window.pyme360Home7P = { areas, needs, calculateHome7P, buildHome7PReport, buildHome7PPayload };
   if (!app) return;
 
   let step = 0;
   const answers = Array(21).fill(null);
+  let context = normalizeContext();
+
+  function renderPersonalization() {
+    const selected = new Set(context.selectedNeeds);
+    app.innerHTML = `<p class="muted">Paso inicial · Personaliza tu diagnóstico</p><h1 tabindex="-1">¿Qué te gustaría mejorar en tu negocio?</h1><p>Selecciona los aspectos que más te preocupan. Adaptaremos tus prioridades del diagnóstico.</p><fieldset><legend>Selecciona al menos una necesidad</legend><div class="needs-grid">${needs.map((item) => `<label class="option"><input type="checkbox" name="need" value="${item.id}" ${selected.has(item.id) ? 'checked' : ''}>${item.label}</label>`).join('')}</div></fieldset><label class="report-field">Prioridad principal<select name="primary_need"><option value="">Selecciona una prioridad (opcional)</option>${needs.map((item) => `<option value="${item.id}" ${context.primaryNeed === item.id ? 'selected' : ''}>${item.label}</option>`).join('')}</select></label><label class="report-field">Sector o actividad<select name="sector"><option value="">Selecciona un sector (opcional)</option><option value="Alojamiento y turismo">Alojamiento y turismo</option><option value="Restaurante y hostelería">Restaurante y hostelería</option><option value="Comercio local">Comercio local</option><option value="Servicios profesionales">Servicios profesionales</option><option value="Otro">Otro</option></select></label><label class="report-field">Tamaño aproximado<input name="size" maxlength="120" placeholder="Ej. 2-5 personas"></label><p id="notice" role="alert"></p><button id="personalization-next" type="button">Continuar con mi evaluación →</button>`;
+    const sector = app.querySelector('select[name="sector"]');
+    const size = app.querySelector('input[name="size"]');
+    sector.value = context.sector;
+    size.value = context.size;
+    app.querySelector('#personalization-next').addEventListener('click', () => {
+      const selectedNeeds = [...app.querySelectorAll('input[name="need"]:checked')].map((input) => input.value);
+      const notice = document.getElementById('notice');
+      if (!selectedNeeds.length) {
+        notice.textContent = 'Selecciona al menos una necesidad para continuar.';
+        return;
+      }
+      context = normalizeContext({
+        selectedNeeds,
+        primaryNeed: app.querySelector('select[name="primary_need"]').value,
+        sector: sector.value,
+        size: size.value
+      });
+      step = 0;
+      renderQuestion();
+    });
+    app.querySelector('h1').focus({ preventScroll: true });
+  }
 
   function renderQuestion() {
     const area = areas[Math.floor(step / 3)];
@@ -101,7 +179,7 @@
       const data = new FormData(form);
       const payload = buildHome7PPayload({
         name: data.get('name'), email: data.get('email'), business: data.get('business'),
-        privacy: data.has('privacy'), newsletter: data.has('newsletter')
+        privacy: data.has('privacy'), newsletter: data.has('newsletter'), ...context
       }, result, typeof window !== 'undefined' && window.location ? window.location.search : '');
       try {
         const response = await fetch('/procesar-lead.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
@@ -116,8 +194,7 @@
       }
     });
     document.getElementById('print').addEventListener('click', () => window.print());
-    document.getElementById('restart').addEventListener('click', () => { answers.fill(null); step = 0; renderQuestion(); });
+    document.getElementById('restart').addEventListener('click', () => { answers.fill(null); context = normalizeContext(); step = 0; renderPersonalization(); });
   }
-
-  document.getElementById('start')?.addEventListener('click', renderQuestion);
+  document.getElementById('start')?.addEventListener('click', renderPersonalization);
 })();
