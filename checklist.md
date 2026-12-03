@@ -1070,3 +1070,9 @@ Para referencia de Antigravity y de quien prepare presupuestos; la web solo debe
 - [ ] Verificar el 7P para pymes y la entrega de su informe antes de activar la nueva cabecera de la Home.
 
 - [ ] Implementar y verificar el cuestionario 7P general de la Home y la entrega del informe adaptado a pymes.
+
+### Diagnóstico general 7P — trabajo en curso
+
+- [x] Prototipo aislado con 21 preguntas para pymes, siete áreas y dos prioridades basadas en respuestas. Las respuestas «no lo sé o no aplica» no puntúan; un área sin datos queda pendiente. Permite imprimir el resultado.
+- [ ] Integrar en la Home y conectar la entrega por email con almacenamiento y consentimiento. Verificar el envío real, el aviso interno y el seguimiento de origen y eventos antes de activarlo.
+- [ ] Revisar en móvil y escritorio; verificar el recorrido completo en un entorno de prueba antes de publicar.
