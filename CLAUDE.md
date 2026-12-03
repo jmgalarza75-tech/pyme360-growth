@@ -200,3 +200,5 @@ gba(14, 25, 21, 0.9)), bordes sutiles en #2fbf71 y badges de confianza física e
 - La Home presenta los últimos trabajos en un carrusel. La imagen de CIT Sur es la vista previa aportada por José, con el proyecto marcado en desarrollo. Las demás usan imágenes de las webs enlazadas.
 
 - Los últimos trabajos de la Home se muestran en una cinta horizontal desplazable con scroll, gesto táctil y flechas.
+
+- La cinta de últimos trabajos ocupa todo el ancho y avanza con el desplazamiento vertical. Con movimiento reducido se puede desplazar horizontalmente.
