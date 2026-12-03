@@ -73,7 +73,10 @@ function clean_limited($value, int $max_length): string {
         return '';
     }
 
-    $cleaned = clean($value);
+    return limit_cleaned(clean($value), $max_length);
+}
+
+function limit_cleaned(string $cleaned, int $max_length): string {
     return function_exists('mb_substr')
         ? mb_substr($cleaned, 0, $max_length, 'UTF-8')
         : substr($cleaned, 0, $max_length);
@@ -154,7 +157,8 @@ $units         = clean($data['units']         ?? '');
 $source        = clean($data['source']        ?? 'web_publica');
 $newsletter_consent = !empty($data['newsletter_consent']);
 $privacy_consent    = !empty($data['privacy_consent']);
-$primary_need       = clean($data['primary_need']       ?? '');
+$primary_need       = clean($data['primary_need'] ?? '');
+$primary_need       = limit_cleaned($primary_need, 40);
 $business_size      = clean_limited($data['business_size'] ?? '', 120);
 $recommended_brand  = clean($data['recommended_brand']  ?? '');
 $complementary_brand = clean($data['complementary_brand'] ?? '');
@@ -249,11 +253,11 @@ try {
         $stmt_ext = $pdo->prepare(
             'INSERT INTO leads
              (name, email, phone, business_name, sector, location, objetivo, presupuesto, problem,
-              accommodation_type, units, score_100, primary_need, selected_needs, recommended_brand, complementary_brand,
+              accommodation_type, units, score_100, primary_need, selected_needs, business_size, recommended_brand, complementary_brand,
               utm_source, utm_medium, utm_campaign, utm_content, utm_term, newsletter_consent, privacy_consent)
              VALUES
              (:name, :email, :phone, :business_name, :sector, :location, :objetivo, :presupuesto, :problem,
-              :accommodation_type, :units, :score_100, :primary_need, :selected_needs, :recommended_brand, :complementary_brand,
+              :accommodation_type, :units, :score_100, :primary_need, :selected_needs, :business_size, :recommended_brand, :complementary_brand,
               :utm_source, :utm_medium, :utm_campaign, :utm_content, :utm_term, :newsletter_consent, :privacy_consent)'
         );
         $stmt_ext->execute([
@@ -271,6 +275,7 @@ try {
             ':score_100' => $score_100_input,
             ':primary_need' => $primary_need,
             ':selected_needs' => $needs_input,
+            ':business_size' => $business_size,
             ':recommended_brand' => $recommended_brand,
             ':complementary_brand' => $complementary_brand,
             ':utm_source' => $utm_source,
@@ -282,6 +287,11 @@ try {
             ':privacy_consent' => $privacy_consent ? 1 : 0
         ]);
     } catch (PDOException $e_ext) {
+        $problem_for_legacy_schema = $problem;
+        if ($source === 'pyme360_7p_home' && $home_context_text) {
+            $problem_for_legacy_schema = trim($problem . "\n\n" . $home_context_text);
+        }
+
         $stmt = $pdo->prepare(
             'INSERT INTO leads
              (name, email, phone, business_name, sector, location, objetivo, presupuesto, problem)
@@ -297,7 +307,7 @@ try {
             ':location'      => $location,
             ':objetivo'      => $objetivo,
             ':presupuesto'   => $presupuesto,
-            ':problem'       => $problem,
+            ':problem'       => $problem_for_legacy_schema,
         ]);
     }
 

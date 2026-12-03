@@ -16,8 +16,9 @@ CREATE TABLE IF NOT EXISTS leads (
   objetivo            VARCHAR(100)  DEFAULT '',
   presupuesto         VARCHAR(100)  DEFAULT '',
   score_100           INT           DEFAULT NULL,
-  primary_need        VARCHAR(10)   DEFAULT '',
-  selected_needs      VARCHAR(255)  DEFAULT '',
+  primary_need        VARCHAR(40)   DEFAULT '',
+  selected_needs      VARCHAR(2048) DEFAULT '',
+  business_size       VARCHAR(120)  DEFAULT '',
   recommended_brand   VARCHAR(50)   DEFAULT '',
   complementary_brand VARCHAR(50)   DEFAULT '',
   utm_source          VARCHAR(100)  DEFAULT '',
@@ -44,8 +45,9 @@ CREATE TABLE IF NOT EXISTS leads (
 -- ALTER TABLE leads ADD COLUMN IF NOT EXISTS accommodation_type VARCHAR(50) DEFAULT '';
 -- ALTER TABLE leads ADD COLUMN IF NOT EXISTS units VARCHAR(50) DEFAULT '';
 -- ALTER TABLE leads ADD COLUMN IF NOT EXISTS score_100 INT DEFAULT NULL;
--- ALTER TABLE leads ADD COLUMN IF NOT EXISTS primary_need VARCHAR(10) DEFAULT '';
--- ALTER TABLE leads ADD COLUMN IF NOT EXISTS selected_needs VARCHAR(255) DEFAULT '';
+-- ALTER TABLE leads MODIFY COLUMN primary_need VARCHAR(40) DEFAULT '';
+-- ALTER TABLE leads MODIFY COLUMN selected_needs VARCHAR(2048) DEFAULT '';
+-- ALTER TABLE leads ADD COLUMN IF NOT EXISTS business_size VARCHAR(120) DEFAULT '' AFTER selected_needs;
 -- ALTER TABLE leads ADD COLUMN IF NOT EXISTS recommended_brand VARCHAR(50) DEFAULT '';
 -- ALTER TABLE leads ADD COLUMN IF NOT EXISTS complementary_brand VARCHAR(50) DEFAULT '';
 -- ALTER TABLE leads ADD COLUMN IF NOT EXISTS utm_source VARCHAR(100) DEFAULT '';
