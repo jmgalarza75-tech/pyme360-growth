@@ -69,10 +69,25 @@ assert.equal(contextualPayload.primary_need, 'ventas');
 assert.equal(contextualPayload.sector, 'Restaurante');
 assert.equal(contextualPayload.business_size, '2-5 personas');
 
+const completeContext = {
+  selectedNeeds: expectedNeedIds,
+  primaryNeed: 'no_lo_tengo_claro',
+  sector: 'Comercio local',
+  size: '6-10 personas'
+};
+const completeReport = api.buildHome7PReport(allYes, completeContext);
+assert.match(completeReport, /Prioridad principal:[^\n]*no_lo_tengo_claro/i);
+assert.match(completeReport, /Sector:[^\n]*Comercio local/i);
+assert.match(completeReport, /Tamaño del negocio:[^\n]*6-10 personas/i);
+for (const need of api.needs) {
+  assert.match(completeReport, new RegExp(need.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+}
+
 const home = fs.readFileSync('index.html', 'utf8');
 const scriptMarkup = fs.readFileSync('assets/diagnostico-pymes.js', 'utf8');
 assert.ok(home.indexOf('id="diagnostico"') < home.indexOf('id="problem-title"'), 'diagnóstico debe ser el segundo bloque de la Home');
-assert.doesNotMatch(home, /<section id="contacto-diagnostico"/);
+assert.doesNotMatch(home, /<section\b(?=[^>]*\bid="contacto-diagnostico"\b)[^>]*>/);
+assert.doesNotMatch(home, /<form\b/);
 const heroMatch = home.match(/<section\b[^>]*class="hero section"[^>]*>[\s\S]*?<\/section>/);
 assert.ok(heroMatch, 'la Home debe contener el bloque hero');
 const homeAfterHero = home.slice(heroMatch.index + heroMatch[0].length);
