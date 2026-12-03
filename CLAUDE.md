@@ -207,4 +207,6 @@ gba(14, 25, 21, 0.9)), bordes sutiles en #2fbf71 y badges de confianza física e
 
 - La cinta de últimos trabajos también incluye dos botones circulares junto al título para avanzar y retroceder.
 
+- Las cuatro tarjetas de la sección de proceso aparecen en orden con zoom al entrar en pantalla, con números dorados y animación respetuosa con la preferencia de movimiento reducido.
 - Diagnóstico 7P para pymes: existe un prototipo aislado en `diagnostico-pymes/` con resultados locales; no está conectado a la Home ni envía informes. Consultar `checklist.md` para los pendientes antes de activarlo.
+- La integración propuesta del 7P general sitúa el cuestionario en el segundo bloque de la Home. Está en revisión, sin validar PHP ni envíos reales; no se ha activado en producción.
