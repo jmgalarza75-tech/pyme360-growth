@@ -228,7 +228,7 @@ En un plazo máximo de 48 horas laborables nos pondremos en contacto contigo por
 ### Flujo MVP
 
 - [ ] Usuario llega a `/indice-pyme360/`.
-- [ ] Pulsa “Comenzar diagnóstico”.
+- [ ] Pulsa “Empezar mi evaluación”.
 - [ ] Completa cuestionario de 60 preguntas.
 - [ ] Introduce datos al final.
 - [ ] Sistema calcula puntuación global y por áreas.

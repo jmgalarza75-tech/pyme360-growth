@@ -32,7 +32,7 @@ La web pública se despliega mediante Hostinger.
 
 ## Diagnóstico comercial en la web
 
-- La landing rural presenta la autoevaluación 7P como entrada principal. El usuario ve su resultado y dos prioridades al terminar y puede solicitar el desglose por correo. El CTA «Evaluar mi alojamiento» lleva a `#diagnostico`.
+- La landing rural presenta la autoevaluación 7P como entrada principal. El usuario ve su resultado y dos prioridades al terminar y puede solicitar el desglose por correo. El CTA «Evaluar mi alojamiento» lleva a `#diagnostico`. En el formulario, «Empezar mi evaluación» inicia el cuestionario.
 - La Home ofrece una revisión digital bajo solicitud. El titular y el CTA del 7P general se activarán cuando su cuestionario y la entrega del informe estén verificados.
 
 ## Arquitectura de Alojamientos Rurales (`/alojamientos-rurales/`)
