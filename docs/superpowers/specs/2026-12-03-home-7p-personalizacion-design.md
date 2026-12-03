@@ -2,13 +2,13 @@
 
 ## Objetivo
 
-Sustituir el formulario genérico largo del final de la Home por un recorrido de diagnóstico más natural: primero se pregunta qué quiere mejorar la persona, después se completa el cuestionario 7P y, solo tras mostrar el resultado, se solicitan los datos mínimos para enviar el informe.
+Convertir el segundo bloque de la Home en el recorrido completo del diagnóstico: primero se pregunta qué quiere mejorar la persona, después se completa el cuestionario 7P y, solo tras mostrar el resultado, se solicitan los datos mínimos para enviar el informe. El formulario genérico largo del final de la Home desaparece.
 
 ## Decisión de producto
 
 Se adopta un flujo progresivo inspirado en el diagnóstico de alojamientos rurales. No se crearán cuestionarios distintos para cada perfil: las prioridades iniciales contextualizarán el informe, pero las 21 preguntas y la puntuación 7P seguirán siendo comunes para mantener comparabilidad y sencillez.
 
-## Recorrido propuesto
+## Recorrido propuesto dentro del segundo bloque de la Home
 
 1. **Personalización inicial**
    - Título: «¿Qué te gustaría mejorar en tu negocio?»
@@ -35,13 +35,14 @@ Se adopta un flujo progresivo inspirado en el diagnóstico de alojamientos rural
    - Mantener «Guardar o imprimir» y «Repetir evaluación».
 
 4. **Entrega del informe**
-   - Mantener el formulario corto dentro del resultado: nombre, email, negocio, privacidad y newsletter opcional.
+   - Mantener el formulario corto dentro del resultado y dentro del segundo bloque: nombre, email, negocio, privacidad y newsletter opcional.
    - Incluir en el payload `selected_needs`, `primary_need`, sector/tamaño si fueron facilitados y el informe completo.
    - Mantener el origen `pyme360_7p_home` y el comportamiento actual de guardado y correo.
 
 5. **Cierre de la Home**
-   - Retirar el formulario genérico largo `contacto-diagnostico` de la Home.
-   - Si se considera necesario conservar una salida de contacto, dejar una CTA compacta hacia `contacto.html` o WhatsApp, sin duplicar campos.
+   - Retirar el formulario genérico largo `contacto-diagnostico` del final de la Home.
+   - El segundo bloque con `id="diagnostico"` será el único punto de entrada y captación del diagnóstico.
+   - Si se considera necesario conservar una salida de contacto adicional, dejar solo una CTA compacta hacia `contacto.html` o WhatsApp, sin duplicar campos.
 
 ## Experiencia y accesibilidad
 
@@ -67,7 +68,8 @@ Se adopta un flujo progresivo inspirado en el diagnóstico de alojamientos rural
 
 ## Criterios de aceptación
 
-- La Home comienza el diagnóstico con la pantalla de prioridades.
+- El segundo bloque de la Home comienza el diagnóstico con la pantalla de prioridades.
+- El mismo segundo bloque contiene preguntas, resultado y formulario corto de entrega.
 - El formulario largo del final ya no aparece.
 - Una persona puede completar el flujo sin email hasta ver su resultado.
 - El informe recibido conserva las 21 respuestas, la puntuación 7P y las prioridades iniciales.
