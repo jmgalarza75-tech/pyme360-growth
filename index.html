@@ -623,7 +623,7 @@
       const slides = Array.from(track.querySelectorAll(".portfolio-slide"));
       function move(direction) {
         const current = slides.reduce((nearest, slide, index) =>
-          Math.abs(slide.offsetLeft - track.scrollLeft) < Math.abs(slides[nearest].offsetLeft - track.scrollLeft) ? index : nearest, 0);
+          Math.abs(slide.offsetLeft - slides[0].offsetLeft - track.scrollLeft) < Math.abs(slides[nearest].offsetLeft - slides[0].offsetLeft - track.scrollLeft) ? index : nearest, 0);
         const next = Math.max(0, Math.min(slides.length - 1, current + direction));
         track.scrollTo({ left: slides[next].offsetLeft - slides[0].offsetLeft, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       }
