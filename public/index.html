@@ -158,6 +158,20 @@
     }
   </style>
   <style>
+    .portfolio-carousel { position: relative; max-width: 1100px; margin: 32px auto 0; }
+    .portfolio-slide { display: grid; grid-template-columns: 1.4fr 1fr; min-height: 340px; overflow: hidden; border: 1px solid rgba(113,197,149,.28); border-radius: 20px; background: #14251e; animation: portfolio-enter .55s ease both; }
+    .portfolio-slide[hidden] { display: none; }
+    .portfolio-image { min-height: 280px; overflow: hidden; background: #273c33; }
+    .portfolio-image img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    .portfolio-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(24px, 4vw, 52px); }
+    .portfolio-copy p { color: #a4dfb9; margin: 0 0 12px; }
+    .portfolio-copy h3 { color: white; font-size: clamp(27px, 3vw, 42px); line-height: 1.1; margin: 0 0 22px; }
+    .portfolio-copy a { color: white; font-weight: 700; text-underline-offset: 5px; }
+    .portfolio-controls { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }
+    .portfolio-controls button { border: 1px solid #63917a; color: white; background: #193329; border-radius: 50%; width: 48px; height: 48px; cursor: pointer; font-size: 22px; }
+    @keyframes portfolio-enter { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+    @media (max-width: 700px) { .portfolio-slide { grid-template-columns: 1fr; } .portfolio-image { height: 200px; min-height: 0; } }
+    @media (prefers-reduced-motion: reduce) { .portfolio-slide { animation: none; } }
     .projects-home .section-heading { text-align: center; }
     .projects-home-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; max-width: 1050px; margin: 30px auto 0; }
     .projects-home-grid article { flex: 1 1 180px; padding: 22px; text-align: center; border: 1px solid rgba(113,197,149,.28); border-radius: 14px; background: #15241d; color: #fff; }
@@ -419,16 +433,29 @@
 
 
     <section class="projects-home section" aria-labelledby="projects-home-title">
-      <div class="section-heading">
-        <p class="eyebrow">Nuestro trabajo</p>
-        <h2 id="projects-home-title">Proyectos en los que trabajamos</h2>
-      </div>
-      <div class="projects-home-grid">
-        <article><strong><a href="https://citsur.com/" target="_blank" rel="noopener noreferrer">CIT Sur ↗</a></strong><span>Web en desarrollo</span></article>
-        <article><strong><a href="https://www.equalisconsultoriacanaria.es/" target="_blank" rel="noopener noreferrer">Equalis Consultoría Canaria ↗</a></strong></article>
-        <article><strong><a href="https://roamretreats.es/" target="_blank" rel="noopener noreferrer">Roam Retreats ↗</a></strong></article>
-        <article><strong><a href="https://www.home4escape.com/" target="_blank" rel="noopener noreferrer">Home4Escape ↗</a></strong></article>
-        <article><strong><a href="https://faro.home4escape.com/" target="_blank" rel="noopener noreferrer">FARO ↗</a></strong></article>
+      <div class="section-heading"><h2 id="projects-home-title">Últimos trabajos</h2></div>
+      <div class="portfolio-carousel" role="region" aria-label="Últimos trabajos">
+        <article class="portfolio-slide">
+          <div class="portfolio-image"><img src="assets/portfolio-cit-sur.webp" alt="" loading="lazy"></div>
+          <div class="portfolio-copy"><p>Web para asociaciones · En desarrollo</p><h3>CIT Sur</h3><a href="https://citsur.com/" target="_blank" rel="noopener noreferrer">Visitar web ↗</a></div>
+        </article>
+        <article class="portfolio-slide" hidden>
+          <div class="portfolio-image"><img src="https://www.equalisconsultoriacanaria.es/wp-content/uploads/2026/09/48f4cd68-6d7b-4136-aeaf-3cf19d346557-1.jpg" alt="" loading="lazy"></div>
+          <div class="portfolio-copy"><p>Web escaparate</p><h3>Equalis Consultoría Canaria</h3><a href="https://www.equalisconsultoriacanaria.es/" target="_blank" rel="noopener noreferrer">Visitar web ↗</a></div>
+        </article>
+        <article class="portfolio-slide" hidden>
+          <div class="portfolio-image"><img src="https://roamretreats.es/wp-content/uploads/2026/12/hero_home_bg.webp" alt="" loading="lazy"></div>
+          <div class="portfolio-copy"><p>Web de activos hoteleros</p><h3>Roam Retreats</h3><a href="https://roamretreats.es/" target="_blank" rel="noopener noreferrer">Visitar web ↗</a></div>
+        </article>
+        <article class="portfolio-slide" hidden>
+          <div class="portfolio-image"><img src="https://www.home4escape.com/wp-content/uploads/2026/11/home4escape-social-banner-1200x630-1.jpg" alt="" loading="lazy"></div>
+          <div class="portfolio-copy"><p>Web de alquileres y gestión</p><h3>Home4Escape</h3><a href="https://www.home4escape.com/" target="_blank" rel="noopener noreferrer">Visitar web ↗</a></div>
+        </article>
+        <article class="portfolio-slide" hidden>
+          <div class="portfolio-image"><img src="https://faro.home4escape.com/og-image.jpg" alt="" loading="lazy"></div>
+          <div class="portfolio-copy"><p>Formación para propietarios</p><h3>FARO</h3><a href="https://faro.home4escape.com/" target="_blank" rel="noopener noreferrer">Visitar web ↗</a></div>
+        </article>
+        <div class="portfolio-controls"><button type="button" class="portfolio-prev" aria-label="Trabajo anterior">←</button><button type="button" class="portfolio-next" aria-label="Trabajo siguiente">→</button></div>
       </div>
     </section>
 
@@ -587,6 +614,35 @@
   </footer>
 
   <script src="assets/pyme360-public.js?v=20261024-1"></script>
+  <script>
+    (() => {
+      const carousel = document.querySelector(".portfolio-carousel");
+      if (!carousel) return;
+      const slides = Array.from(carousel.querySelectorAll(".portfolio-slide"));
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let current = 0;
+      let timer;
+      function show(index) {
+        current = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => { slide.hidden = i !== current; });
+      }
+      function stop() { clearInterval(timer); }
+      function start() {
+        stop();
+        if (!reducedMotion.matches && !carousel.matches(":hover") && !carousel.contains(document.activeElement)) {
+          timer = setInterval(() => show(current + 1), 6000);
+        }
+      }
+      carousel.querySelector(".portfolio-prev").addEventListener("click", () => { show(current - 1); start(); });
+      carousel.querySelector(".portfolio-next").addEventListener("click", () => { show(current + 1); start(); });
+      carousel.addEventListener("mouseenter", stop);
+      carousel.addEventListener("mouseleave", start);
+      carousel.addEventListener("focusin", stop);
+      carousel.addEventListener("focusout", () => setTimeout(start, 0));
+      reducedMotion.addEventListener("change", start);
+      start();
+    })();
+  </script>
 </body>
 </html>
 
