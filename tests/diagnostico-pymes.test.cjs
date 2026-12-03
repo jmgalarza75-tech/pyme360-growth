@@ -9,6 +9,9 @@ vm.runInNewContext(script, sandbox);
 const api = sandbox.window.pyme360Home7P;
 assert.equal(typeof api.calculateHome7P, 'function');
 assert.equal(typeof api.buildHome7PPayload, 'function');
+assert.equal(api.needs.length, 8);
+assert.ok(api.needs.some((item) => item.id === 'ventas'));
+assert.ok(api.needs.some((item) => item.id === 'no_lo_tengo_claro'));
 
 const allNa = api.calculateHome7P(Array(21).fill('na'));
 assert.equal(allNa.overallScore, null);
@@ -35,12 +38,37 @@ assert.match(payload.problem, /RESULTADO GLOBAL: 100 \/ 100/);
 assert.match(payload.problem, /Respuestas:/);
 assert.ok(payload.problem.length < 8000);
 
+const context = {
+  selectedNeeds: ['ventas', 'web'],
+  primaryNeed: 'ventas',
+  sector: 'Restaurante',
+  size: '2-5 personas'
+};
+const contextualReport = api.buildHome7PReport(allYes, context);
+assert.match(contextualReport, /NECESIDADES DECLARADAS/);
+assert.match(contextualReport, /ventas/);
+
+const contextualPayload = api.buildHome7PPayload({
+  name: 'Ana',
+  email: 'ana@example.com',
+  business: 'Negocio demo',
+  privacy: true,
+  newsletter: false,
+  ...context
+}, allYes, '?utm_source=test');
+assert.deepEqual(contextualPayload.selected_needs, ['ventas', 'web']);
+assert.equal(contextualPayload.primary_need, 'ventas');
+assert.equal(contextualPayload.sector, 'Restaurante');
+assert.equal(contextualPayload.business_size, '2-5 personas');
+
 const home = fs.readFileSync('index.html', 'utf8');
+const scriptMarkup = fs.readFileSync('assets/diagnostico-pymes.js', 'utf8');
 assert.ok(home.indexOf('id="diagnostico"') < home.indexOf('id="problem-title"'), 'diagnóstico debe ser el segundo bloque de la Home');
-assert.match(home, /id="contacto-diagnostico"/);
+assert.doesNotMatch(home, /<section id="contacto-diagnostico"/);
 assert.match(home, /assets\/diagnostico-pymes-home\.css/);
 assert.match(home, /assets\/diagnostico-pymes\.js/);
 assert.match(home, /id="diagnostico"[^>]*class="section quiz-home"/);
+assert.match(scriptMarkup, /¿Qué te gustaría mejorar en tu negocio\?/);
 
 const php = fs.readFileSync('procesar-lead.php', 'utf8');
 assert.match(php, /\$source === 'pyme360_7p_home' && !\$privacy_consent/);
