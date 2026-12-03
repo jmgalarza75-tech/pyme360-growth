@@ -9,6 +9,7 @@ vm.runInNewContext(script, sandbox);
 const api = sandbox.window.pyme360Home7P;
 assert.equal(typeof api.calculateHome7P, 'function');
 assert.equal(typeof api.buildHome7PPayload, 'function');
+assert.ok(Array.isArray(api.needs), 'api.needs debe ser un array');
 const expectedNeedIds = ['ventas', 'web', 'google', 'precios', 'seguimiento', 'publicidad', 'oferta', 'no_lo_tengo_claro'];
 const needIds = api.needs.map((item) => item.id);
 assert.equal(needIds.length, 8);
@@ -82,16 +83,30 @@ assert.match(completeReport, /Tamaño del negocio:[^\n]*6-10 personas/i);
 for (const need of api.needs) {
   assert.match(completeReport, new RegExp(need.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
 }
+const completePayload = api.buildHome7PPayload({
+  name: 'Ana',
+  email: 'ana@example.com',
+  business: 'Negocio demo',
+  privacy: true,
+  newsletter: false,
+  ...completeContext
+}, allYes, '?utm_source=test');
+assert.deepEqual(completePayload.selected_needs, expectedNeedIds);
+assert.equal(completePayload.primary_need, 'no_lo_tengo_claro');
+assert.equal(completePayload.sector, 'Comercio local');
+assert.equal(completePayload.business_size, '6-10 personas');
 
 const home = fs.readFileSync('index.html', 'utf8');
+const publicHome = fs.readFileSync('public/index.html', 'utf8');
 const scriptMarkup = fs.readFileSync('assets/diagnostico-pymes.js', 'utf8');
 assert.ok(home.indexOf('id="diagnostico"') < home.indexOf('id="problem-title"'), 'diagnóstico debe ser el segundo bloque de la Home');
 assert.doesNotMatch(home, /<section\b(?=[^>]*\bid="contacto-diagnostico"\b)[^>]*>/);
-assert.doesNotMatch(home, /<form\b/);
-const heroMatch = home.match(/<section\b[^>]*class="hero section"[^>]*>[\s\S]*?<\/section>/);
+assert.doesNotMatch(home, /<section\b(?=[^>]*\bclass="[^\"]*\bdiagnosis\b[^\"]*")[^>]*>[\s\S]*?<form\b/);
+assert.equal(home, publicHome, 'index.html y public/index.html deben mantener paridad');
+const heroMatch = home.match(/<section\b(?=[^>]*\bclass="[^\"]*\bhero\b[^\"]*\bsection\b[^\"]*")[^>]*>[\s\S]*?<\/section>/);
 assert.ok(heroMatch, 'la Home debe contener el bloque hero');
 const homeAfterHero = home.slice(heroMatch.index + heroMatch[0].length);
-assert.match(homeAfterHero, /^\s*<section\b[^>]*id="diagnostico"[^>]*class="section quiz-home"/);
+assert.match(homeAfterHero, /^\s*<section\b(?=[^>]*\bid="diagnostico"\b)(?=[^>]*\bclass="[^\"]*\bquiz-home\b[^\"]*")[^>]*>/);
 assert.doesNotMatch(home, /<section\b[^>]*id="contacto-diagnostico"[^>]*>[\s\S]*?<form\b/);
 assert.doesNotMatch(home, /<section\b[^>]*class="diagnosis section"[^>]*>[\s\S]*?<form\b/);
 assert.match(home, /assets\/diagnostico-pymes-home\.css/);
