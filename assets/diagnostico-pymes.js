@@ -136,11 +136,22 @@
 
   function renderPersonalization() {
     const selected = new Set(context.selectedNeeds);
-    app.innerHTML = `<p class="muted">Paso inicial · Personaliza tu diagnóstico</p><h1 tabindex="-1">¿Qué te gustaría mejorar en tu negocio?</h1><p>Selecciona los aspectos que más te preocupan. Adaptaremos tus prioridades del diagnóstico.</p><fieldset><legend>Selecciona al menos una necesidad</legend><div class="needs-grid">${needs.map((item) => `<label class="option"><input type="checkbox" name="need" value="${item.id}" ${selected.has(item.id) ? 'checked' : ''}>${item.label}</label>`).join('')}</div></fieldset><label class="report-field">Prioridad principal<select name="primary_need"><option value="">Selecciona una prioridad (opcional)</option>${needs.map((item) => `<option value="${item.id}" ${context.primaryNeed === item.id ? 'selected' : ''}>${item.label}</option>`).join('')}</select></label><label class="report-field">Sector o actividad<select name="sector"><option value="">Selecciona un sector (opcional)</option><option value="Alojamiento y turismo">Alojamiento y turismo</option><option value="Restaurante y hostelería">Restaurante y hostelería</option><option value="Comercio local">Comercio local</option><option value="Servicios profesionales">Servicios profesionales</option><option value="Otro">Otro</option></select></label><label class="report-field">Tamaño aproximado<input name="size" maxlength="120" placeholder="Ej. 2-5 personas"></label><p id="notice" role="alert"></p><button id="personalization-next" type="button">Continuar con mi evaluación →</button>`;
+    app.innerHTML = `<p class="muted">Contexto de tu diagnóstico</p><h1 tabindex="-1">¿Qué te gustaría mejorar en tu negocio?</h1><p>Selecciona los aspectos que más te preocupan. Adaptaremos tus prioridades del diagnóstico.</p><fieldset><legend>Selecciona al menos una necesidad</legend><div class="needs-grid">${needs.map((item) => `<label class="option"><input type="checkbox" name="need" value="${item.id}" ${selected.has(item.id) ? 'checked' : ''}>${item.label}</label>`).join('')}</div></fieldset><label class="report-field">Prioridad principal<select name="primary_need"><option value="">Selecciona una prioridad (opcional)</option>${needs.map((item) => `<option value="${item.id}" ${context.primaryNeed === item.id ? 'selected' : ''}>${item.label}</option>`).join('')}</select></label><label class="report-field">Sector o actividad<select name="sector"><option value="">Selecciona un sector (opcional)</option><option value="Alojamiento y turismo">Alojamiento y turismo</option><option value="Restaurante y hostelería">Restaurante y hostelería</option><option value="Comercio local">Comercio local</option><option value="Servicios profesionales">Servicios profesionales</option><option value="Otro">Otro</option></select></label><label class="report-field">Tamaño aproximado<input name="size" maxlength="120" placeholder="Ej. 2-5 personas"></label><p id="notice" role="alert"></p><div class="actions"><button class="secondary" id="context-back" type="button">Anterior</button><button id="personalization-next" type="button">Continuar con mi evaluación →</button></div>`;
     const sector = app.querySelector('select[name="sector"]');
     const size = app.querySelector('input[name="size"]');
     sector.value = context.sector;
     size.value = context.size;
+    const readContext = () => ({
+      selectedNeeds: [...app.querySelectorAll('input[name="need"]:checked')].map((input) => input.value),
+      primaryNeed: app.querySelector('select[name="primary_need"]').value,
+      sector: sector.value,
+      size: size.value
+    });
+    app.querySelector('#context-back').addEventListener('click', () => {
+      context = normalizeContext(readContext());
+      step = 20;
+      renderQuestion();
+    });
     app.querySelector('#personalization-next').addEventListener('click', () => {
       const selectedNeeds = [...app.querySelectorAll('input[name="need"]:checked')].map((input) => input.value);
       const notice = document.getElementById('notice');
@@ -148,14 +159,8 @@
         notice.textContent = 'Selecciona al menos una necesidad para continuar.';
         return;
       }
-      context = normalizeContext({
-        selectedNeeds,
-        primaryNeed: app.querySelector('select[name="primary_need"]').value,
-        sector: sector.value,
-        size: size.value
-      });
-      step = 0;
-      renderQuestion();
+      context = normalizeContext(readContext());
+      renderResult();
     });
     focusHeading();
   }
@@ -176,7 +181,7 @@
         return;
       }
       answers[step] = checked.value;
-      if (step < 20) { step += 1; renderQuestion(); } else renderResult();
+      if (step < 20) { step += 1; renderQuestion(); } else renderPersonalization();
     });
     focusHeading();
   }
@@ -222,7 +227,7 @@
       }
     });
     document.getElementById('print').addEventListener('click', () => window.print());
-    document.getElementById('restart').addEventListener('click', () => { answers.fill(null); context = normalizeContext(); step = 0; renderPersonalization(); });
+    document.getElementById('restart').addEventListener('click', () => { answers.fill(null); context = normalizeContext(); step = 0; renderQuestion(); });
     focusHeading();
   }
   renderQuestion();

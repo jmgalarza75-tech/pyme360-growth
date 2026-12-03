@@ -276,7 +276,7 @@ for (let question = 2; question <= 21; question += 1) {
 }
 assert.match(quizApp.innerHTML, /¿Qué te gustaría mejorar en tu negocio\?/, 'la pregunta 21 debe llevar a la pantalla de contexto');
 quizApp.querySelector('#personalization-next').click();
-assert.match(quizApp.innerHTML, /<p\b(?=[^>]*\bid="notice"\b)[^>]*>Selecciona al menos una necesidad para continuar\.<\/p>/, '#app debe mostrar el aviso de necesidad');
+assert.match(quizApp.querySelector('#notice').textContent, /Selecciona al menos una necesidad para continuar\./, '#app debe mostrar el aviso de necesidad');
 quizApp.querySelector('input[name="need"]').checked = true;
 quizApp.querySelector('#personalization-next').click();
 assert.match(quizApp.innerHTML, /Tu autoevaluación 7P/, 'el contexto debe continuar al resultado');
