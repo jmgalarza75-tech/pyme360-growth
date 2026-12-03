@@ -4,6 +4,12 @@
 
 > Aunque el archivo se llama `CLAUDE.md` por compatibilidad con algunas herramientas, su contenido es un contexto compartido para Claude, Gemini, Codex, Hermes, OpenCode y otros agentes.
 
+## Envío del diagnóstico 7P pendiente de despliegue
+
+La corrección del correo del diagnóstico está en el [PR #1](https://github.com/jmgalarza75-tech/pyme360-growth/pull/1), en la rama `fix/diagnostico-correo-autenticado`. Antigravity, Claude y Codex deben revisar esa rama antes de continuar con este cambio. `procesar-lead.php` usa Resend con remitente configurado, deduplica el aviso interno y retira la clave incrustada. Las referencias históricas a `mail()` describen el envío anterior.
+
+Antes de integrar, verificar el dominio en Resend, configurar `RESEND_FROM` y una nueva `RESEND_API_KEY` fuera del repositorio, pasar las pruebas y comprobar la entrega del informe y del aviso interno. Revocar la clave anterior una vez validada la sustitución. El detalle operativo está en `checklist.md`.
+
 ## Orden de lectura
 
 1. Leer el mapa maestro de Obsidian.

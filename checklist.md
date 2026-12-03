@@ -1,5 +1,13 @@
 # Checklist maestro — Implantación Índice Pyme360®
 
+## Envío del diagnóstico 7P · pendiente de despliegue
+
+- Claude, Codex y Antigravity: revisar esta tarea en la rama `fix/diagnostico-correo-autenticado` (PR #1). Está en borrador y pendiente de integrar.
+- Cambio en `procesar-lead.php`: envío por Resend con remitente configurado, aviso interno deduplicado y retirada de la clave incrustada. La versión anterior con `mail()` descrita en documentación histórica corresponde a producción previa a este cambio.
+- Antes de integrar: verificar el dominio en Resend, configurar `RESEND_FROM` y una nueva `RESEND_API_KEY` fuera del repositorio, ejecutar las pruebas PHP del proyecto y comprobar el informe y el aviso interno en buzones de prueba con cabeceras autenticadas. Revocar la clave anterior cuando se valide la sustitución.
+- Para trabajar en local: preservar los cambios del árbol actual y abrir un worktree de la rama del PR. No hacer push a `main` ni fusionar el PR durante la revisión.
+
+
 **Proyecto correcto:** `C:\Antigravity\pyme360-growth`  
 **Carpeta pública:** `C:\Antigravity\pyme360-growth\public`  
 **URL elegida por José:** `https://pyme360.online/indice-pyme360/`  

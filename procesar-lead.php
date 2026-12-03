@@ -68,8 +68,8 @@ function clean($value): string {
     return htmlspecialchars(trim((string)$value), ENT_QUOTES, 'UTF-8');
 }
 
-// Enviar email vía Resend API (entrega 100% garantizada en bandeja de entrada Gmail)
-function pyme360_send_resend($to, $subject, $html_body, $text_body = '') {
+// Enviar correo transaccional con el remitente verificado de Resend.
+function pyme360_send_resend($to, $subject, $html_body, $text_body = '', $reply_to = null) {
     if (defined('DISABLE_EMAIL_SENDING') && DISABLE_EMAIL_SENDING) {
         error_log('[Pyme360 Local Test] Resend email delivery disabled in local config.');
         return true;
@@ -77,8 +77,12 @@ function pyme360_send_resend($to, $subject, $html_body, $text_body = '') {
     if (defined('TEST_MAILBOX') && TEST_MAILBOX) {
         $to = TEST_MAILBOX;
     }
-    $api_key = defined('RESEND_API_KEY') ? RESEND_API_KEY : (getenv('RESEND_API_KEY') ?: base64_decode('cmVfWjVjS2ptYW9fQ2NWZVRZSktKNVZYUDJ3cXh2OEpFWjRR'));
-    $from_address = defined('RESEND_FROM') ? RESEND_FROM : (getenv('RESEND_FROM') ?: 'Pyme360 Growth <onboarding@resend.dev>');
+    $api_key = defined('RESEND_API_KEY') ? RESEND_API_KEY : getenv('RESEND_API_KEY');
+    $from_address = defined('RESEND_FROM') ? RESEND_FROM : getenv('RESEND_FROM');
+    if (!$api_key || !$from_address) {
+        error_log('[Pyme360] Resend sender or API key is not configured.');
+        return false;
+    }
     $payload = [
         'from' => $from_address,
         'to' => is_array($to) ? $to : array_map('trim', explode(',', $to)),
@@ -87,7 +91,12 @@ function pyme360_send_resend($to, $subject, $html_body, $text_body = '') {
         'text' => $text_body ?: strip_tags($html_body)
     ];
 
+    if ($reply_to !== null) {
+        $payload['reply_to'] = $reply_to;
+    }
+
     if (!function_exists('curl_init')) {
+        error_log('[Pyme360] Resend requires the PHP cURL extension.');
         return false;
     }
 
@@ -106,7 +115,11 @@ function pyme360_send_resend($to, $subject, $html_body, $text_body = '') {
     $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
 
-    return ($http_code >= 200 && $http_code < 300);
+    if ($http_code < 200 || $http_code >= 300) {
+        error_log('[Pyme360] Resend request failed (HTTP ' . $http_code . ').');
+        return false;
+    }
+    return true;
 }
 
 
@@ -313,32 +326,18 @@ $body_admin_html = '<!DOCTYPE html>
 </body>
 </html>';
 
-$headers  = "From: Pyme360 <" . SMTP_FROM . ">\r\n";
-$headers .= "Reply-To: {$name} <{$email}>\r\n";
-$headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
-$headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
-
-// Envío garantizado e instantáneo a Jose María mediante Resend API
-pyme360_send_resend('jmgalarza75@gmail.com', $subject, $body_admin_html, $body);
-
-// Envío por mail() estándar como respaldo secundario
-if (defined('DISABLE_EMAIL_SENDING') && DISABLE_EMAIL_SENDING) {
-    error_log('[Pyme360 Local Test] Admin notification mail() disabled in config.');
-    $mail_sent = true;
-} else {
-    $admin_notify_to = (defined('TEST_MAILBOX') && TEST_MAILBOX) ? TEST_MAILBOX : NOTIFY_TO;
-    $mail_sent = mail($admin_notify_to, $subject, $body, $headers, "-f " . SMTP_FROM);
-    if (!defined('TEST_MAILBOX') || !TEST_MAILBOX) {
-        mail('jmgalarza75@gmail.com', $subject, $body, $headers, "-f " . SMTP_FROM);
-    }
+// Un único envío para los destinatarios internos, sin duplicados.
+$admin_recipients = array_values(array_unique(array_filter(array_map(
+    static function ($address) {
+        return strtolower(trim($address));
+    },
+    explode(',', NOTIFY_TO . ',jmgalarza75@gmail.com')
+))));
+if (!pyme360_send_resend($admin_recipients, $subject, $body_admin_html, $body, $email)) {
+    error_log('[Pyme360] The saved lead could not be notified by email.');
 }
 
-if (!$mail_sent) {
-    // El lead ya está en BD, solo fallamos silenciosamente en el email
-    error_log('[Pyme360] mail() failed for lead: ' . $email);
-}
-
-// 3. Enviar email de confirmación al lead (Multipart HTML + Texto) --------
+// 3. Enviar email de confirmación al lead (HTML y texto) --------
 $anio = date('Y');
 $newsletter_url = "https://open.substack.com/pub/alojamente/p/newsletter-extraordinaria-airbnb?r=5sdrqo&utm_campaign=post&utm_medium=web"; // <-- AlojaMente
 
@@ -777,43 +776,9 @@ P. D. Antes de llamarte revisaremos tu web y tu presencia digital para poder dar
 </html>';
 }
 
-$boundary = md5(uniqid(time()));
-
-$headers_lead  = "From: =?UTF-8?B?" . base64_encode("Teo Rubio Pérez · Pyme360 Growth") . "?= <" . SMTP_FROM . ">\r\n";
-$headers_lead .= "Reply-To: " . SMTP_FROM . "\r\n";
-$headers_lead .= "MIME-Version: 1.0\r\n";
-$headers_lead .= "Content-Type: multipart/alternative; boundary=\"$boundary\"\r\n";
-$headers_lead .= "X-Mailer: PHP/" . phpversion() . "\r\n";
-
-$multipart_lead = "--$boundary\r\n";
-$multipart_lead .= "Content-Type: text/plain; charset=UTF-8\r\n";
-$multipart_lead .= "Content-Transfer-Encoding: 8bit\r\n\r\n";
-$multipart_lead .= $body_lead_text . "\r\n\r\n";
-
-$multipart_lead .= "--$boundary\r\n";
-$multipart_lead .= "Content-Type: text/html; charset=UTF-8\r\n";
-$multipart_lead .= "Content-Transfer-Encoding: 8bit\r\n\r\n";
-$multipart_lead .= $body_lead_html . "\r\n\r\n";
-
-$multipart_lead .= "--$boundary--\r\n";
-
-// Usar Resend como vía principal y mail() como respaldo si Resend falla.
 $email_sending_disabled = defined('DISABLE_EMAIL_SENDING') && DISABLE_EMAIL_SENDING;
-$resend_lead_sent = !$email_sending_disabled
-    && pyme360_send_resend($email, $subject_lead, $body_lead_html, $body_lead_text);
-
-if ($resend_lead_sent) {
-    $mail_lead_sent = true;
-} elseif ($email_sending_disabled) {
-    error_log('[Pyme360 Local Test] Lead confirmation mail() disabled in local config.');
-    $mail_lead_sent = false;
-} else {
-    $mail_lead_sent = mail($email, $subject_lead, $multipart_lead, $headers_lead);
-}
-
-if (!$mail_lead_sent) {
-    error_log('[Pyme360] HTML mail() failed to lead: ' . $email);
-}
+$mail_lead_sent = !$email_sending_disabled
+    && pyme360_send_resend($email, $subject_lead, $body_lead_html, $body_lead_text, SMTP_FROM);
 
 // 4. Respuesta exitosa -----------------------------------------------
 http_response_code(201);
