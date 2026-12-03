@@ -33,7 +33,7 @@ La web pública se despliega mediante Hostinger.
 ## Diagnóstico comercial en la web
 
 - La landing rural presenta la autoevaluación 7P como entrada principal. El usuario ve su resultado y dos prioridades al terminar y puede solicitar el desglose por correo. El CTA «Evaluar mi alojamiento» lleva a `#diagnostico`. En el formulario, «Empezar mi evaluación» inicia el cuestionario. La cabecera del cuestionario presenta el título sin texto adicional y el título se amplía brevemente al aparecer en pantalla, respetando la preferencia de movimiento reducido.
-- La Home ofrece una revisión digital bajo solicitud. El titular y el CTA del 7P general se activarán cuando su cuestionario y la entrega del informe estén verificados.
+- La Home ofrece el diagnóstico 7P general como segundo bloque, justo después del hero. Empieza con necesidades y prioridad, continúa con 21 preguntas, muestra el resultado y desbloquea el informe por correo mediante un formulario corto dentro del mismo bloque.
 
 ## Arquitectura de Alojamientos Rurales (`/alojamientos-rurales/`)
 - **Hero Panorámico Full-Width**: Imagen panorámica rural de fondo a pantalla completa (`assets/indice/hero-rural-panoramica.jpg`) con gradiente oscuro atmosférico de alto contraste.
@@ -191,7 +191,7 @@ gba(14, 25, 21, 0.9)), bordes sutiles en #2fbf71 y badges de confianza física e
   - Batería completa de 29 tests (25 suites) en verde.
   - Paridad byte a byte exacta verificada entre ficheros raíz y `public/`.
 
-- La Home presenta el servicio online en español con base en Tenerife. El formulario 7P general y su informe siguen pendientes de implementación y verificación.
+- La Home presenta el servicio online en español con base en Tenerife y el diagnóstico 7P general ya está implementado y documentado en el bloque `#diagnostico`.
 
 - La tarjeta principal de la Home muestra una ilustración animada de las siete P, sin representar un resultado real del visitante.
 
@@ -216,7 +216,7 @@ gba(14, 25, 21, 0.9)), bordes sutiles en #2fbf71 y badges de confianza física e
 ## 17. Revisión e integración del PR #2 — 2026-12-03
 
 - PR #2 (`codex/diagnostico-7p-home`) se revisó como rama abierta y desfasada respecto a `origin/main`; se integró de forma selectiva sobre la versión actual de `origin/main` para conservar los cambios recientes de Home y alojamientos rurales.
-- El diagnóstico queda como segundo bloque de la Home, justo después del hero, con `id="diagnostico"`; la antigua sección de contacto se conserva como `id="contacto-diagnostico"`.
+- El diagnóstico queda como segundo bloque de la Home, justo después del hero, con `id="diagnostico"`. Incluye la pantalla inicial de necesidades, el cuestionario 7P, el resultado y el formulario corto de entrega; se eliminó la antigua sección genérica inferior `#contacto-diagnostico`.
 - Verificado el cuestionario de 21 preguntas, cálculo 7P, resultado global, prioridades, guardado de respuestas y generación del informe completo.
 - `procesar-lead.php` valida privacidad e informe, guarda el payload `pyme360_7p_home` y prepara el correo de administración y la copia del informe para el usuario vía Resend/mail.
 - Prueba local completada en escritorio: 21 respuestas afirmativas, resultado 100/100 y `POST /procesar-lead.php` HTTP 201. El entorno local desactiva base de datos y correo; por eso la UI informa que el guardado se realizó pero el envío no se pudo confirmar. La entrega real en producción queda pendiente de una prueba de buzón autorizada.

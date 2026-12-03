@@ -8,12 +8,10 @@ const styles = fs.readFileSync(path.join(__dirname, "..", "assets", "pyme360-pub
 const publicStyles = fs.readFileSync(path.join(__dirname, "..", "public", "assets", "pyme360-public.css"), "utf8");
 
 for (const html of [rootHtml, publicHtml]) {
-  assert.match(html, /<form class="lead-form lead-form-premium"/);
-  assert.match(html, /<select name="sector" required>/);
-  assert.match(html, /<span class="select-arrow" aria-hidden="true">/);
-  assert.match(html, /Sin spam\. Sin compromiso\. Respuesta clara/);
-  assert.match(html, /pyme360-public\.css\?v=20261109-1/);
-  assert.match(html, /pyme360-public\.js\?v=20261024-1/);
+  assert.match(html, /<section id="diagnostico" class="section quiz-home"/);
+  assert.doesNotMatch(html, /id="contacto-diagnostico"/);
+  assert.match(html, /assets\/diagnostico-pymes-home\.css/);
+  assert.match(html, /assets\/diagnostico-pymes\.js/);
 }
 
 for (const css of [styles, publicStyles]) {

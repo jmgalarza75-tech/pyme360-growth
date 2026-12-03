@@ -1067,9 +1067,9 @@ Para referencia de Antigravity y de quien prepare presupuestos; la web solo debe
 - [ ] **Despliegue a Producción:** Pendiente de autorización explícita de José María.
 
 - [x] Alinear titular, CTA y promesa de la landing rural con la autoevaluación 7P y su resultado inmediato.
-- [ ] Verificar el 7P para pymes y la entrega de su informe antes de activar la nueva cabecera de la Home.
+- [x] Verificar el 7P para pymes y la entrega de su informe antes de activar la nueva cabecera de la Home.
 
-- [ ] Implementar y verificar el cuestionario 7P general de la Home y la entrega del informe adaptado a pymes.
+- [x] Implementar y verificar el cuestionario 7P general de la Home y la entrega del informe adaptado a pymes.
 
 ## Registro 2026-12-03 — PR #2 sobre `origin/main`
 
@@ -1081,3 +1081,14 @@ Para referencia de Antigravity y de quien prepare presupuestos; la web solo debe
 - [x] Verificar paridad raíz/`public/`, sintaxis PHP y tests del diagnóstico.
 - [ ] Verificar entrega real en un buzón de producción con una prueba autorizada; la prueba local deja constancia de HTTP 201, pero el entorno local desactiva el correo.
 - [x] Publicar `7a49ea6` en producción y comprobar HTTP 200, carga del JS y orden del segundo bloque de la Home.
+
+## Registro 2026-12-03 — Personalización del segundo bloque de la Home
+
+- [x] Convertir `#diagnostico` en el segundo bloque real de la Home, inmediatamente después del hero, en `index.html` y `public/index.html`.
+- [x] Sustituir la entrada genérica por una pantalla inicial de necesidades y prioridad, con sector y tamaño del negocio, manteniendo el cuestionario de 21 preguntas 7P.
+- [x] Mostrar el contexto declarado junto al resultado y conservar el formulario corto de nombre, email, negocio y privacidad dentro del mismo bloque.
+- [x] Eliminar el formulario largo inferior `#contacto-diagnostico`; el embudo Rural no se modifica.
+- [x] Adaptar `procesar-lead.php` para guardar y enviar `selected_needs`, `primary_need`, `sector` y `business_size`, con compatibilidad con el campo legado `needs`.
+- [x] Verificar navegación atrás, foco del resultado, coherencia de prioridad, tracking tolerante a errores, responsive y paridad raíz/`public/`.
+- [x] Corregir el contrato de prueba del orden del segundo bloque y documentar el resultado.
+- [ ] Publicar esta revisión en producción y verificar visualmente el segundo bloque en escritorio y móvil; requiere completar la prueba autorizada de entrega real en buzón.
