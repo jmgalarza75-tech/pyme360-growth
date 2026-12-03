@@ -106,9 +106,9 @@ const publicRuralHome = fs.readFileSync('public/alojamientos-rurales/index.html'
 const ruralScript = fs.readFileSync('assets/indice-pyme360.js', 'utf8');
 const publicRuralScript = fs.readFileSync('public/assets/indice-pyme360.js', 'utf8');
 assert.ok(home.indexOf('id="diagnostico"') < home.indexOf('id="problem-title"'), 'diagnóstico debe ser el segundo bloque de la Home');
-assert.doesNotMatch(home, /<section\b(?=[^>]*\bid="contacto-diagnostico"\b)[^>]*>/);
+assert.doesNotMatch(home, /<section\b(?=[^>]*\bid="contacto-diagnostico")[^>]*>/);
 assert.doesNotMatch(home, /<section\b(?=[^>]*\bclass="[^\"]*\bdiagnosis\b[^\"]*")[^>]*>[\s\S]*?<form\b/);
-assert.doesNotMatch(home, /\bid="start"\b/, 'la Home debe mostrar la primera pregunta sin botón de inicio');
+assert.doesNotMatch(home, /\bid="start"/, 'la Home debe mostrar la primera pregunta sin botón de inicio');
 assert.equal(home, publicHome, 'index.html y public/index.html deben mantener paridad');
 const heroMatch = home.match(/<section\b(?=[^>]*\bclass="[^\"]*\bhero\b[^\"]*\bsection\b[^\"]*")[^>]*>[\s\S]*?<\/section>/);
 assert.ok(heroMatch, 'la Home debe contener el bloque hero');
@@ -120,7 +120,44 @@ assert.match(home, /assets\/diagnostico-pymes-home\.css/);
 assert.match(home, /assets\/diagnostico-pymes\.js/);
 assert.match(home, /id="diagnostico"[^>]*class="section quiz-home"/);
 assert.match(scriptMarkup, /¿Qué te gustaría mejorar en tu negocio\?/);
-assert.doesNotMatch(scriptMarkup, /getElementById\(['"]start['"]\)/, 'el JS no debe depender de un botón de inicio');
+assert.doesNotMatch(scriptMarkup, /getElementById\(\s*['"]start['"]\s*\)/, 'el JS no debe depender de un botón de inicio');
+
+assert.match(scriptMarkup, /if\s*\(!app\)\s*return;[\s\S]*?\n\s*renderQuestion\(\);\s*\n\}\)\(\);\s*$/, 'el JS debe arrancar directamente en renderQuestion()');
+function functionSection(source, functionName, followingNames) {
+  const start = source.indexOf(`function ${functionName}()`);
+  assert.notEqual(start, -1, `debe existir ${functionName}()`);
+  const followingStarts = followingNames
+    .map((name) => source.indexOf(`function ${name}()`, start + 1))
+    .filter((index) => index !== -1);
+  const end = followingStarts.length ? Math.min(...followingStarts) : source.length;
+  return source.slice(start, end);
+}
+
+const questionBlock = functionSection(scriptMarkup, 'renderQuestion', ['renderPersonalization', 'renderContextSummary', 'renderResult']);
+assert.match(questionBlock, /if\s*\(step\s*<\s*20\)[\s\S]*?renderQuestion\(\)[\s\S]*?else\s+renderPersonalization\(\)/, 'la pregunta 21 debe llevar al contexto');
+
+const contextBlock = functionSection(scriptMarkup, 'renderPersonalization', ['renderQuestion', 'renderContextSummary', 'renderResult']);
+assert.match(contextBlock, /if\s*\(!selectedNeeds\.length\)[\s\S]*?return;/, 'el contexto debe exigir al menos una necesidad');
+assert.match(contextBlock, /context\s*=\s*normalizeContext[\s\S]*?renderResult\(\)/, 'el contexto debe continuar al resultado');
+assert.match(contextBlock, /Anterior/);
+assert.match(contextBlock, /step\s*=\s*20[\s\S]*?renderQuestion\(\)/, 'Anterior desde el contexto debe volver a la pregunta 21');
+for (const fieldName of ['primary_need', 'sector', 'size']) {
+  const fieldTag = contextBlock.match(new RegExp(`<(?:select|input)\\b[^>]*name=["']${fieldName}["'][^>]*>`));
+  assert.ok(fieldTag, `el contexto debe conservar el campo ${fieldName}`);
+  assert.doesNotMatch(fieldTag[0], /\brequired\b/, `${fieldName} debe ser opcional`);
+}
+assert.match(contextBlock, /name=["']primary_need["'][\s\S]*?opcional/);
+assert.match(contextBlock, /name=["']sector["'][\s\S]*?opcional/);
+
+const resultStart = scriptMarkup.indexOf('function renderResult()');
+assert.notEqual(resultStart, -1, 'debe existir el bloque de resultado');
+const resultFlow = scriptMarkup.slice(resultStart);
+const restartStart = resultFlow.search(/getElementById\(\s*['"]restart['"]\s*\)/);
+assert.notEqual(restartStart, -1, 'el resultado debe ofrecer reiniciar la evaluación');
+const restartEnd = resultFlow.indexOf('});', restartStart);
+assert.notEqual(restartEnd, -1, 'el control de reinicio debe tener un manejador');
+const restartFlow = resultFlow.slice(restartStart, restartEnd);
+assert.match(restartFlow, /answers\.fill\(null\)[\s\S]*?context\s*=\s*normalizeContext\(\)[\s\S]*?step\s*=\s*0[\s\S]*?renderQuestion\(\)/, 'Repetir evaluación debe reiniciar en la pregunta 1');
 
 function createQuizHarness() {
   class FakeElement {
