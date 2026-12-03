@@ -1076,3 +1076,10 @@ Para referencia de Antigravity y de quien prepare presupuestos; la web solo debe
 - [x] Prototipo aislado con 21 preguntas para pymes, siete áreas y dos prioridades basadas en respuestas. Las respuestas «no lo sé o no aplica» no puntúan; un área sin datos queda pendiente. Permite imprimir el resultado.
 - [ ] Integrar en la Home y conectar la entrega por email con almacenamiento y consentimiento. Verificar el envío real, el aviso interno y el seguimiento de origen y eventos antes de activarlo.
 - [ ] Revisar en móvil y escritorio; verificar el recorrido completo en un entorno de prueba antes de publicar.
+
+### Home: integración 7P en preparación — 2026-12-03
+
+- [x] Propuesta de integración: diagnóstico en el segundo bloque de la Home, después de la cabecera; se conserva el formulario de contacto existente más abajo.
+- [x] Preparado un envío de resultados por email al solicitarlo, con privacidad obligatoria y comunicaciones comerciales opcionales. No se ha probado con servidor ni correo reales.
+- [ ] Validar PHP, el guardado en MySQL, la entrega real de ambos correos, seguimiento de campaña y eventos con y sin consentimiento. Revisar móvil y escritorio antes de activar.
+- [ ] Revisar el PR #1 de correo y resolver su compatibilidad antes del despliegue. Mantener el PR #2 en borrador hasta completar las pruebas.
