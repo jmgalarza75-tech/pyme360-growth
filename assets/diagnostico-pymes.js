@@ -32,7 +32,32 @@
     const available = scores.filter(x => x.score !== null);
     const priorities = [...available].sort((a,b)=>a.score-b.score).slice(0,2);
     const unknown = scores.filter(x=>x.score===null);
-    app.innerHTML = `<h1>Tu autoevaluación 7P</h1><p>Este resultado se basa en lo que has respondido. No sustituye una revisión de tu negocio.</p>${priorities.length ? `<h2>Tus prioridades de mejora</h2><ol>${priorities.map(x=>`<li><strong>${x.name}</strong>: ${x.action}</li>`).join('')}</ol>` : '<p>No hay respuestas suficientes para establecer prioridades.</p>'}<h2>Tus siete áreas</h2><ul>${scores.map(x=>`<li><strong>${x.name}:</strong> ${x.score === null ? 'pendiente de evaluar' : x.score + ' %'}</li>`).join('')}</ul>${unknown.length ? '<p>Las áreas sin respuestas valorables quedan pendientes de evaluar.</p>' : ''}<div class="actions"><button id="print" type="button">Guardar o imprimir</button><button class="secondary" id="restart" type="button">Repetir evaluación</button></div>`;
+    app.innerHTML = `<h1>Tu autoevaluación 7P</h1><p>Este resultado se basa en lo que has respondido. No sustituye una revisión de tu negocio.</p>${priorities.length ? `<h2>Tus prioridades de mejora</h2><ol>${priorities.map(x=>`<li><strong>${x.name}</strong>: ${x.action}</li>`).join('')}</ol>` : '<p>No hay respuestas suficientes para establecer prioridades.</p>'}<h2>Tus siete áreas</h2><ul>${scores.map(x=>`<li><strong>${x.name}:</strong> ${x.score === null ? 'pendiente de evaluar' : x.score + ' %'}</li>`).join('')}</ul>${unknown.length ? '<p>Las áreas sin respuestas valorables quedan pendientes de evaluar.</p>' : ''}<div class="actions"><button id="print" type="button">Guardar o imprimir</button><button class="secondary" id="restart" type="button">Repetir evaluación</button></div><form id="report-form"><h2>Recibe tu resultado por email</h2><label class="report-field">Tu nombre<input name="name" autocomplete="name" required maxlength="100"></label><label class="report-field">Correo electrónico<input name="email" type="email" autocomplete="email" required maxlength="200"></label><label class="report-field">Nombre del negocio<input name="business" required maxlength="160"></label><label class="report-field"><input name="privacy" type="checkbox" required> Acepto la <a href="/privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</label><label class="report-field"><input name="newsletter" type="checkbox"> Quiero recibir comunicaciones comerciales.</label><button type="submit">Enviar mi informe</button><p id="report-status" role="status" aria-live="polite"></p></form>`;
+    document.getElementById('report-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      const button = form.querySelector('button[type=submit]');
+      const status = document.getElementById('report-status');
+      button.disabled = true;
+      status.textContent = 'Enviando tu solicitud…';
+      const data = new FormData(form);
+      const params = new URLSearchParams(location.search);
+      const utms = {};
+      for (const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']) if (params.get(key)) utms[key] = params.get(key).slice(0,200);
+      const summary = scores.map(x => `${x.name}: ${x.score === null ? 'pendiente de evaluar' : x.score + '%'}\n${x.action}`).join('\n\n');
+      const payload = {source:'pyme360_7p_home', name:data.get('name'), email:data.get('email'), business_name:data.get('business'), privacy_consent:data.has('privacy'), newsletter_consent:data.has('newsletter'), problem:summary, utms};
+      try {
+        const response = await fetch('/procesar-lead.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error('Solicitud no guardada');
+        if (typeof window.pyme360Track === 'function') window.pyme360Track('generate_lead',{form_name:'diagnostico_7p_home',lead_source:'home'});
+        status.textContent = result.email_sent ? 'Hemos recibido tu solicitud y el proveedor ha aceptado el envío del informe.' : 'Hemos recibido tu solicitud, pero no hemos podido enviar el informe. Contacta con info@pyme360.online.';
+        button.textContent = 'Solicitud recibida';
+      } catch (error) {
+        status.textContent = 'No hemos podido confirmar la solicitud. Contacta con info@pyme360.online antes de volver a enviarla.';
+      }
+    });
     document.getElementById('print').addEventListener('click',()=>window.print());
     document.getElementById('restart').addEventListener('click',()=>{answers.fill(null);step=0;question();});
   }
