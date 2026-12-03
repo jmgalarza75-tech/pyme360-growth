@@ -130,6 +130,8 @@ assert.match(homeStyles, /\.quiz-home \.muted\s*\{[^}]*animation:[^;]*quiz-kicke
 assert.match(homeStyles, /#next\s*\{[^}]*background:\s*linear-gradient/);
 assert.match(homeStyles, /@keyframes\s+quiz-next-pulse/);
 assert.match(homeStyles, /prefers-reduced-motion/);
+assert.match(homeStyles, /\.quiz-home \.quiz-panel h1\s*\{[^}]*font-size:\s*clamp\(32px,\s*4vw,\s*48px\)/);
+assert.match(homeStyles, /\.quiz-home \.quiz-panel h1\s*\{[^}]*line-height:\s*1\.04/);
 assert.equal(homeStyles, publicHomeStyles, 'los estilos del diagnóstico deben mantener paridad raíz/public');
 
 const appFallbackMatch = diagnosticSection[0].match(/<div\b(?=[^>]*\bid="app"(?=\s|>))[^>]*>([\s\S]*?)<\/div>/);

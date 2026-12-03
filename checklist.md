@@ -1108,4 +1108,5 @@ Para referencia de Antigravity y de quien prepare presupuestos; la web solo debe
 - [x] Añadir pulso de atención al indicador superior y botón «Siguiente» rojo con brillo, sin modificar la lógica del cuestionario ni Rural.
 - [x] Mantener paridad entre `assets/` y `public/assets/`, con fallback para `prefers-reduced-motion`.
 - [x] Añadir aserciones del diseño al test del diagnóstico Home.
-- [ ] Publicar el commit visual y verificar desde producción que se sirve `diagnostico-pymes-home.css?v=20261203-2`.
+- [x] Ajustar la jerarquía tipográfica de la pregunta para que destaque sin dominar el resto del formulario (`clamp(32px, 4vw, 48px)`, `line-height: 1.04`).
+- [ ] Publicar el commit visual y verificar desde producción que se sirve `diagnostico-pymes-home.css?v=20261203-3`.
