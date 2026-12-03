@@ -1109,4 +1109,5 @@ Para referencia de Antigravity y de quien prepare presupuestos; la web solo debe
 - [x] Mantener paridad entre `assets/` y `public/assets/`, con fallback para `prefers-reduced-motion`.
 - [x] Añadir aserciones del diseño al test del diagnóstico Home.
 - [x] Ajustar la jerarquía tipográfica de la pregunta para que destaque sin dominar el resto del formulario (`clamp(32px, 4vw, 48px)`, `line-height: 1.04`).
-- [ ] Publicar el commit visual y verificar desde producción que se sirve `diagnostico-pymes-home.css?v=20261203-3`.
+- [x] Guardar la revisión en `524c45f`, subirla a `origin/main` y pasar diagnóstico, funnel, formulario, layout, Rural, PHP y `diff --check`.
+- [ ] Publicar el commit visual y verificar desde producción que se sirve `diagnostico-pymes-home.css?v=20261203-3`; Hostinger todavía entrega la revisión anterior.
