@@ -1070,3 +1070,14 @@ Para referencia de Antigravity y de quien prepare presupuestos; la web solo debe
 - [ ] Verificar el 7P para pymes y la entrega de su informe antes de activar la nueva cabecera de la Home.
 
 - [ ] Implementar y verificar el cuestionario 7P general de la Home y la entrega del informe adaptado a pymes.
+
+## Registro 2026-12-03 — PR #2 sobre `origin/main`
+
+- [x] Revisar el PR #2 y detectar que su base estaba desfasada.
+- [x] Integrar selectivamente el diagnóstico sobre la Home actual, conservando la Home y rural de `origin/main`.
+- [x] Confirmar el cuestionario de 21 preguntas, el cálculo 7P y el resultado 100/100.
+- [x] Confirmar payload, validación, guardado HTTP 201 y plantilla de correo para administración y usuario.
+- [x] Revisar el bloque como segundo bloque de la Home en escritorio y reglas responsive para móvil.
+- [x] Verificar paridad raíz/`public/`, sintaxis PHP y tests del diagnóstico.
+- [ ] Verificar entrega real en un buzón de producción con una prueba autorizada.
+- [ ] Publicar en producción y comprobar la Home desplegada después del cierre de los cinco fallos preexistentes de la base actual.

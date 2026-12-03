@@ -1,0 +1,57 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const script = fs.readFileSync('assets/diagnostico-pymes.js', 'utf8');
+const sandbox = { document: { getElementById() { return null; } }, window: {}, URLSearchParams, console };
+vm.runInNewContext(script, sandbox);
+
+const api = sandbox.window.pyme360Home7P;
+assert.equal(typeof api.calculateHome7P, 'function');
+assert.equal(typeof api.buildHome7PPayload, 'function');
+
+const allNa = api.calculateHome7P(Array(21).fill('na'));
+assert.equal(allNa.overallScore, null);
+assert.equal(allNa.unknown.length, 7);
+assert.equal(allNa.priorities.length, 0);
+
+const allYes = api.calculateHome7P(Array(21).fill('2'));
+assert.equal(allYes.overallScore, 100);
+assert.equal(allYes.scores.every((item) => item.score === 100), true);
+
+const mixed = api.calculateHome7P(['0', '1', '2', 'na', 'na', '2', ...Array(15).fill('1')]);
+assert.equal(mixed.scores[0].score, 50);
+assert.equal(mixed.scores[1].score, 100);
+assert.equal(mixed.scores[0].answers.length, 3);
+
+const payload = api.buildHome7PPayload({ name: 'Ana', email: 'ana@example.com', business: 'Negocio demo', privacy: true, newsletter: false }, allYes, '?utm_source=test&utm_campaign=qa');
+assert.equal(payload.source, 'pyme360_7p_home');
+assert.equal(payload.score_100, 100);
+assert.equal(payload.privacy_consent, true);
+assert.equal(payload.newsletter_consent, false);
+assert.equal(payload.utms.utm_campaign, 'qa');
+assert.match(payload.problem, /AUTOEVALUACIÓN COMERCIAL 7P/);
+assert.match(payload.problem, /RESULTADO GLOBAL: 100 \/ 100/);
+assert.match(payload.problem, /Respuestas:/);
+assert.ok(payload.problem.length < 8000);
+
+const home = fs.readFileSync('index.html', 'utf8');
+assert.ok(home.indexOf('id="diagnostico"') < home.indexOf('id="problem-title"'), 'diagnóstico debe ser el segundo bloque de la Home');
+assert.match(home, /id="contacto-diagnostico"/);
+assert.match(home, /assets\/diagnostico-pymes-home\.css/);
+assert.match(home, /assets\/diagnostico-pymes\.js/);
+assert.match(home, /id="diagnostico"[^>]*class="section quiz-home"/);
+
+const php = fs.readFileSync('procesar-lead.php', 'utf8');
+assert.match(php, /\$source === 'pyme360_7p_home' && !\$privacy_consent/);
+assert.match(php, /\$source === 'pyme360_7p_home' && \(!\$problem \|\| strlen\(\$problem\) > 8000\)/);
+assert.match(php, /\$source === 'pyme360_7p_home'/);
+assert.match(php, /pyme360_send_resend\(\$email/);
+assert.match(php, /\['ok' => true, 'email_sent' => \$mail_lead_sent\]/);
+
+for (const path of ['assets/diagnostico-pymes.js', 'assets/diagnostico-pymes.css', 'assets/diagnostico-pymes-home.css', 'diagnostico-pymes/index.html']) {
+  const normalize = path.endsWith('.js') ? (value) => value.replace(/\s+/g, '') : (value) => value;
+  assert.equal(normalize(fs.readFileSync(path, 'utf8')), normalize(fs.readFileSync(`public/${path}`, 'utf8')), `${path} debe mantener paridad raíz/public`);
+}
+
+console.log('Diagnóstico 7P Home: cuestionario, payload, guardado/correo y paridad verificados');

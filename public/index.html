@@ -218,6 +218,7 @@
     @keyframes p-example-grow { 0%, 12% { transform: scaleX(.16); } 70%, 88% { transform: scaleX(1); } 100% { transform: scaleX(.16); } }
     @media (prefers-reduced-motion: reduce) { .p-example .p-example-fill { animation: none; transform: scaleX(.65); } }
   </style>
+  <link rel="stylesheet" href="assets/diagnostico-pymes-home.css?v=20261203-1">
 </head>
 <body>
   <header class="site-header">
@@ -265,6 +266,15 @@
           <div class="p-example-row"><span>Procesos</span><div class="p-example-track"><div class="p-example-fill" style="--delay: 0.7000000000000001s"></div></div></div>
           <div class="p-example-row"><span>Evidencia</span><div class="p-example-track"><div class="p-example-fill" style="--delay: 0.8400000000000001s"></div></div></div>
         </div>
+      </div>
+    </section>
+
+    <section id="diagnostico" class="section quiz-home" aria-label="Autoevaluación 7P">
+      <div class="quiz-panel" id="app">
+        <p class="eyebrow">Diagnóstico gratuito</p>
+        <h2>Evalúa la gestión comercial de tu negocio</h2>
+        <p>Responde 21 preguntas y descubre tus prioridades de mejora.</p>
+        <button id="start" type="button">Empezar mi evaluación</button>
       </div>
     </section>
 
@@ -543,7 +553,7 @@
       </div>
     </section>
 
-    <section id="diagnostico" class="diagnosis section">
+    <section id="contacto-diagnostico" class="diagnosis section">
       <div class="diagnosis-copy">
         <p class="eyebrow">Diagnóstico gratuito</p>
         <h2>Descubre dónde está perdiendo oportunidades tu negocio</h2>
@@ -701,6 +711,7 @@
       });
     });
   </script>
+  <script src="assets/diagnostico-pymes.js?v=20261203-1" defer></script>
 </body>
 </html>
 

@@ -212,3 +212,13 @@ gba(14, 25, 21, 0.9)), bordes sutiles en #2fbf71 y badges de confianza física e
 - Las tarjetas del proceso giran al pasar el cursor cuando el usuario permite animaciones.
 
 - Las tarjetas del proceso muestran título y número delante, y explicación detrás al pasar el cursor o pulsar; son operables con teclado.
+
+## 17. Revisión e integración del PR #2 — 2026-12-03
+
+- PR #2 (`codex/diagnostico-7p-home`) se revisó como rama abierta y desfasada respecto a `origin/main`; se integró de forma selectiva sobre la versión actual de `origin/main` para conservar los cambios recientes de Home y alojamientos rurales.
+- El diagnóstico queda como segundo bloque de la Home, justo después del hero, con `id="diagnostico"`; la antigua sección de contacto se conserva como `id="contacto-diagnostico"`.
+- Verificado el cuestionario de 21 preguntas, cálculo 7P, resultado global, prioridades, guardado de respuestas y generación del informe completo.
+- `procesar-lead.php` valida privacidad e informe, guarda el payload `pyme360_7p_home` y prepara el correo de administración y la copia del informe para el usuario vía Resend/mail.
+- Prueba local completada en escritorio: 21 respuestas afirmativas, resultado 100/100 y `POST /procesar-lead.php` HTTP 201. El entorno local desactiva base de datos y correo; por eso la UI informa que el guardado se realizó pero el envío no se pudo confirmar. La entrega real en producción queda pendiente de una prueba de buzón autorizada.
+- Responsive revisado en CSS y contrato móvil (`max-width: 520px`, controles a ancho completo, `min-width: 0`); paridad raíz/`public/` verificada.
+- La suite nueva `tests/diagnostico-pymes.test.cjs`, `php -l procesar-lead.php` y `git diff --check` pasan. En `origin/main` permanecen cinco fallos preexistentes de contratos visuales desalineados con esa base (`hero-panel-hover`, `process-orbit`, `meta-pixel-safe`, `indice-form`, `on-page-contract`).
