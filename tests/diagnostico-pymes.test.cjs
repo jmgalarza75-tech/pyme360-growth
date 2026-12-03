@@ -9,7 +9,11 @@ vm.runInNewContext(script, sandbox);
 const api = sandbox.window.pyme360Home7P;
 assert.equal(typeof api.calculateHome7P, 'function');
 assert.equal(typeof api.buildHome7PPayload, 'function');
-assert.equal(api.needs.length, 8);
+const expectedNeedIds = ['ventas', 'web', 'google', 'precios', 'seguimiento', 'publicidad', 'oferta', 'no_lo_tengo_claro'];
+const needIds = api.needs.map((item) => item.id);
+assert.equal(needIds.length, 8);
+assert.equal(new Set(needIds).size, needIds.length, 'las necesidades deben tener IDs únicos');
+assert.deepEqual([...needIds].sort(), [...expectedNeedIds].sort());
 assert.ok(api.needs.some((item) => item.id === 'ventas'));
 assert.ok(api.needs.some((item) => item.id === 'no_lo_tengo_claro'));
 
@@ -47,6 +51,10 @@ const context = {
 const contextualReport = api.buildHome7PReport(allYes, context);
 assert.match(contextualReport, /NECESIDADES DECLARADAS/);
 assert.match(contextualReport, /ventas/);
+assert.match(contextualReport, /web/);
+assert.match(contextualReport, /Prioridad principal:[^\n]*ventas/i);
+assert.match(contextualReport, /Sector:[^\n]*Restaurante/i);
+assert.match(contextualReport, /Tamaño del negocio:[^\n]*2-5 personas/i);
 
 const contextualPayload = api.buildHome7PPayload({
   name: 'Ana',
@@ -65,6 +73,12 @@ const home = fs.readFileSync('index.html', 'utf8');
 const scriptMarkup = fs.readFileSync('assets/diagnostico-pymes.js', 'utf8');
 assert.ok(home.indexOf('id="diagnostico"') < home.indexOf('id="problem-title"'), 'diagnóstico debe ser el segundo bloque de la Home');
 assert.doesNotMatch(home, /<section id="contacto-diagnostico"/);
+const heroMatch = home.match(/<section\b[^>]*class="hero section"[^>]*>[\s\S]*?<\/section>/);
+assert.ok(heroMatch, 'la Home debe contener el bloque hero');
+const homeAfterHero = home.slice(heroMatch.index + heroMatch[0].length);
+assert.match(homeAfterHero, /^\s*<section\b[^>]*id="diagnostico"[^>]*class="section quiz-home"/);
+assert.doesNotMatch(home, /<section\b[^>]*id="contacto-diagnostico"[^>]*>[\s\S]*?<form\b/);
+assert.doesNotMatch(home, /<section\b[^>]*class="diagnosis section"[^>]*>[\s\S]*?<form\b/);
 assert.match(home, /assets\/diagnostico-pymes-home\.css/);
 assert.match(home, /assets\/diagnostico-pymes\.js/);
 assert.match(home, /id="diagnostico"[^>]*class="section quiz-home"/);
