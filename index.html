@@ -158,6 +158,16 @@
     }
   </style>
   <style>
+    #sistema .module-grid article > span { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; color: #281c08; background: linear-gradient(145deg, #ffe09a, #ce8b26); box-shadow: 0 5px 18px rgba(225, 168, 70, .3); font-weight: 800; font-size: 15px; }
+    #sistema .module-grid article strong { font-size: clamp(22px, 2vw, 27px) !important; }
+    @media (prefers-reduced-motion: no-preference) {
+      #sistema .module-grid.is-ready article { opacity: 0; transform: scale(.45); }
+      #sistema .module-grid.is-visible article { animation: system-card-arrive .7s cubic-bezier(.18,.75,.22,1) both; }
+      #sistema .module-grid.is-visible article:nth-child(2) { animation-delay: .18s; }
+      #sistema .module-grid.is-visible article:nth-child(3) { animation-delay: .36s; }
+      #sistema .module-grid.is-visible article:nth-child(4) { animation-delay: .54s; }
+      @keyframes system-card-arrive { from { opacity: 0; transform: scale(.45); } to { opacity: 1; transform: scale(1); } }
+    }
     .projects-home.section { width: 100%; max-width: none; padding: 0; }
     .portfolio-scroll-area { position: relative; }
     .portfolio-sticky { display: flex; flex-direction: column; justify-content: center; overflow: hidden; padding: 70px 0; }
@@ -657,6 +667,20 @@
       window.addEventListener("resize", schedule);
       reducedMotion.addEventListener("change", schedule);
       schedule();
+    })();
+  </script>
+  <script>
+    (() => {
+      const grid = document.querySelector("#sistema .module-grid");
+      if (!grid || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      grid.classList.add("is-ready");
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          grid.classList.add("is-visible");
+          observer.disconnect();
+        }
+      }, { threshold: .12 });
+      observer.observe(grid);
     })();
   </script>
 </body>
