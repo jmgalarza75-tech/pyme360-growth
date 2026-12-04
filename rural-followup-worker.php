@@ -13,6 +13,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !is_readable(__DIR__ . '/co
     finish(404, ['ok' => false]);
 }
 require __DIR__ . '/config.php';
+
+// Optional production settings live outside the document root and Git.
+$rural_private_settings = dirname(__DIR__) . '/pyme360-rural-followup-private.php';
+if (is_readable($rural_private_settings)) {
+    require_once $rural_private_settings;
+}
 if (!defined('PYME360_RURAL_WORKER_KEY') || !is_string(PYME360_RURAL_WORKER_KEY)
     || strlen(PYME360_RURAL_WORKER_KEY) < 32
     || !hash_equals(PYME360_RURAL_WORKER_KEY, $_SERVER['HTTP_X_PYME360_WORKER_KEY'] ?? '')) {
