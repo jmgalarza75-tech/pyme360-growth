@@ -1170,6 +1170,17 @@ if (leakGallery && galleryPrev && galleryNext) {
   const emailForm = app.querySelector("#quiz-email-form");
   if (emailForm) {
     let leadReportSent = false;
+    const ruralFollowup = app.dataset.followup === "rural-7p";
+    const ruralSessionKey = "pyme360.rural.submission.v1";
+    let ruralSubmissionId = "";
+    try { ruralSubmissionId = sessionStorage.getItem(ruralSessionKey) || ""; } catch (_) {}
+    function ruralId() {
+      if (!ruralSubmissionId) {
+        ruralSubmissionId = window.crypto.randomUUID();
+        try { sessionStorage.setItem(ruralSessionKey, ruralSubmissionId); } catch (_) {}
+      }
+      return ruralSubmissionId;
+    }
     emailForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (leadReportSent) {
@@ -1352,12 +1363,20 @@ if (leakGallery && galleryPrev && galleryNext) {
 
       try {
         const fullPayload = pyme360BuildIndiceLeadPayload(payload);
+        if (ruralFollowup) {
+          fullPayload.followup_channel = "rural_7p";
+          fullPayload.submission_id = ruralId();
+        }
         const submitResult = await pyme360SubmitIndiceLead(fullPayload);
+        if (submitResult?.ok !== true) throw new Error("Solicitud no confirmada");
+        if (ruralFollowup) {
+          try { sessionStorage.removeItem(ruralSessionKey); } catch (_) {}
+        }
 
         // Disparar Lead SOLO cuando la solicitud se haya enviado correctamente al backend y una sola vez
         if (!leadReportSent) {
           leadReportSent = true;
-          trackAnalyticsEvent("generate_lead", {
+          if (!submitResult.duplicate) trackAnalyticsEvent("generate_lead", {
             primary_need: state.primaryNeed,
             recommended_brand: rec.brand
           });
