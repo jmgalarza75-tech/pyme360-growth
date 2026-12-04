@@ -1111,3 +1111,9 @@ Para referencia de Antigravity y de quien prepare presupuestos; la web solo debe
 - [x] Ajustar la jerarquía tipográfica de la pregunta para que destaque sin dominar el resto del formulario (`clamp(32px, 4vw, 48px)`, `line-height: 1.04`).
 - [x] Guardar la revisión en `524c45f`, subirla a `origin/main` y pasar diagnóstico, funnel, formulario, layout, Rural, PHP y `diff --check`.
 - [ ] Publicar el commit visual y verificar desde producción que se sirve `diagnostico-pymes-home.css?v=20261203-3`; Hostinger todavía entrega la revisión anterior.
+
+## Correo del diagnóstico 7P: publicación controlada
+
+- El envío del formulario usa Resend con `pyme360.online` verificado. El rural envía un único aviso a `info@pyme360.online` y un informe al solicitante. La Home conserva su destinatario interno configurado.
+- La configuración de envío se guarda en el alojamiento, fuera de `public_html` y de Git. No guardar claves en archivos versionados.
+- Hostinger publica `main` automáticamente. No integrar antes de comprobar la configuración y pasar la prueba de sintaxis; tras publicar, comprobar ambos buzones y que no se duplica el aviso. La campaña queda sin cambios.
