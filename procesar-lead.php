@@ -32,6 +32,12 @@ if (!file_exists($config_file)) {
 }
 require_once $config_file;
 
+// Optional production settings live outside the document root and Git.
+$rural_private_settings = dirname(__DIR__) . '/pyme360-rural-followup-private.php';
+if (is_readable($rural_private_settings)) {
+    require_once $rural_private_settings;
+}
+
 // Comprobación de seguridad estricta para banderas de prueba:
 // DISABLE_DATABASE y DISABLE_EMAIL_SENDING SOLO pueden activarse en localhost o con entorno local explícito
 $has_disabled_db    = defined('DISABLE_DATABASE') && DISABLE_DATABASE;
