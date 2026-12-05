@@ -31,16 +31,39 @@
 .p360-bot-hand-wrap {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
   transform-origin: 15% 41%;
   animation: p360WaveHand 2.2s ease-in-out infinite;
 }
-.p360-bot-hand {
+.p360-bot-hand,
+.p360-bot-head-img {
   width: 100%;
   height: 100%;
   object-fit: contain;
   display: block;
+}
+.p360-bot-head-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transform-origin: 54% 33%;
+  animation: p360HeadTilt 4.4s ease-in-out infinite;
+}
+.p360-bot-wink {
+  position: absolute;
+  left: 59.5%;
+  top: 16.6%;
+  width: 10.5%;
+  height: 6.5%;
+  border-radius: 50%;
+  background: #0d1512;
+  border-bottom: 1.5px solid #2fbf71;
+  transform-origin: top center;
+  transform: translate(-50%, -50%) scaleY(0);
+  opacity: 0;
+  animation: p360Wink 4.4s ease-in-out infinite;
 }
 .p360-bot-fx-repulsor,
 .p360-bot-fx-chest {
@@ -68,6 +91,15 @@
   background: radial-gradient(circle, rgba(167, 243, 208, 0.55) 0%, rgba(47, 191, 113, 0.35) 45%, rgba(47, 191, 113, 0) 75%);
   animation: p360ChestPulse 2.6s ease-in-out infinite;
 }
+@keyframes p360HeadTilt {
+  0%, 15%, 100% { transform: rotate(0deg); }
+  30%, 55% { transform: rotate(-6deg); }
+  75% { transform: rotate(3.5deg); }
+}
+@keyframes p360Wink {
+  0%, 34%, 48%, 100% { opacity: 0; transform: translate(-50%, -50%) scaleY(0); }
+  38%, 44% { opacity: 1; transform: translate(-50%, -50%) scaleY(1); }
+}
 @keyframes p360WaveHand {
   0%, 100% { transform: rotate(-9deg); }
   25% { transform: rotate(9deg); }
@@ -84,6 +116,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .p360-bot-hand-wrap,
+  .p360-bot-head-wrap,
+  .p360-bot-wink,
   .p360-bot-fx-repulsor,
   .p360-bot-fx-chest {
     animation: none !important;

@@ -7,7 +7,8 @@
   const baseUrl = scriptSrc.replace(/\/assets\/pyme360-bot\.js(\?.*)?$/, '');
 
   const AVATAR_URL = `${baseUrl}/assets/chacho-bot.png`;
-  const BODY_URL = `${baseUrl}/assets/chacho-body.png`;
+  const TORSO_URL = `${baseUrl}/assets/chacho-torso.png`;
+  const HEAD_URL = `${baseUrl}/assets/chacho-head.png`;
   const ARM_URL = `${baseUrl}/assets/chacho-arm.png`;
   const PRIVACY_URL = `${baseUrl}/privacidad.html`;
   const LEAD_ENDPOINT = `${baseUrl}/procesar-lead.php`;
@@ -126,7 +127,11 @@
   fab.className = 'p360-bot-fab';
   fab.setAttribute('aria-label', 'Abrir asistente Pyme360');
   fab.innerHTML =
-    `<img class="p360-bot-fab-avatar" src="${BODY_URL}" alt="Chacho, asistente Pyme360">` +
+    `<img class="p360-bot-fab-avatar" src="${TORSO_URL}" alt="Chacho, asistente Pyme360">` +
+    `<span class="p360-bot-head-wrap" aria-hidden="true">` +
+      `<img class="p360-bot-head-img" src="${HEAD_URL}" alt="">` +
+      `<span class="p360-bot-wink"></span>` +
+    `</span>` +
     `<span class="p360-bot-hand-wrap" aria-hidden="true">` +
       `<img class="p360-bot-hand" src="${ARM_URL}" alt="">` +
       `<span class="p360-bot-fx-repulsor"></span>` +
