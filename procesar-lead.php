@@ -32,6 +32,12 @@ if (!file_exists($config_file)) {
 }
 require_once $config_file;
 
+// Optional production settings live outside the document root and Git.
+$rural_private_settings = dirname(__DIR__) . '/pyme360-rural-followup-private.php';
+if (is_readable($rural_private_settings)) {
+    require_once $rural_private_settings;
+}
+
 // Comprobación de seguridad estricta para banderas de prueba:
 // DISABLE_DATABASE y DISABLE_EMAIL_SENDING SOLO pueden activarse en localhost o con entorno local explícito
 $has_disabled_db    = defined('DISABLE_DATABASE') && DISABLE_DATABASE;
@@ -242,6 +248,21 @@ if ($source === 'pyme360_7p_home') {
         . '</ul></div>';
 }
 
+// The rural form opts in separately. All other lead sources keep their current behavior.
+$rural_followup = defined('PYME360_RURAL_FOLLOWUP_ENABLED') && PYME360_RURAL_FOLLOWUP_ENABLED
+    && $source === 'indice_pyme360_revision_inicial'
+    && ($data['followup_channel'] ?? null) === 'rural_7p';
+$rural_request_id = $data['submission_id'] ?? null;
+if ($rural_followup && (
+    !is_string($rural_request_id) || !preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/', $rural_request_id)
+    || ($data['privacy_consent'] ?? null) !== true
+    || !is_int($data['score_100'] ?? null) || $score_100_input < 10 || $score_100_input > 100
+)) {
+    http_response_code(400);
+    echo json_encode(['ok' => false, 'error' => 'Invalid rural submission']);
+    exit;
+}
+
 // Validación mínima. El teléfono es opcional para la landing del Índice.
 if (!$name || !$email || !$business_name || ($source === 'indice_pyme360_revision_inicial' && !$privacy_consent) || ($source === 'pyme360_7p_home' && !$privacy_consent) || ($source === 'pyme360_7p_home' && (!$problem || strlen($problem) > 8000))) {
     http_response_code(400);
@@ -263,6 +284,31 @@ try {
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]
     );
+
+    if ($rural_followup) {
+        $fingerprint = hash('sha256', serialize([$name, $email, $phone, $business_name, $sector,
+            $location, $website, $units, $problem, $score_100_input, $newsletter_consent]));
+        $pdo->beginTransaction();
+        $reserve = $pdo->prepare('INSERT INTO pyme360_rural_followup (request_id,fingerprint,score) VALUES (?,?,?)');
+        try {
+            $reserve->execute([$rural_request_id, $fingerprint, $score_100_input]);
+        } catch (PDOException $e) {
+            if ((int)($e->errorInfo[1] ?? 0) !== 1062) {
+                throw $e;
+            }
+            $pdo->rollBack();
+            $existing = $pdo->prepare('SELECT fingerprint,email_sent FROM pyme360_rural_followup WHERE request_id=?');
+            $existing->execute([$rural_request_id]);
+            $previous = $existing->fetch();
+            if (!$previous || !hash_equals($previous['fingerprint'], $fingerprint)) {
+                http_response_code(409);
+                echo json_encode(['ok' => false, 'error' => 'Submission differs from the original']);
+                exit;
+            }
+            echo json_encode(['ok' => true, 'duplicate' => true, 'email_sent' => (bool)$previous['email_sent']]);
+            exit;
+        }
+    }
 
     try {
         $stmt_ext = $pdo->prepare(
@@ -302,6 +348,9 @@ try {
             ':privacy_consent' => $privacy_consent ? 1 : 0
         ]);
     } catch (PDOException $e_ext) {
+        if ($rural_followup && $e_ext->getCode() !== '42S22') {
+            throw $e_ext;
+        }
         $problem_for_legacy_schema = $problem;
         if ($source === 'pyme360_7p_home' && $home_context_text) {
             $problem_for_legacy_schema = trim($problem . "\n\n" . $home_context_text);
@@ -325,9 +374,21 @@ try {
             ':problem'       => $problem_for_legacy_schema,
         ]);
     }
+    if ($rural_followup) {
+        $stored_lead_id = $pdo->lastInsertId();
+        if (!ctype_digit($stored_lead_id) || $stored_lead_id === '0') {
+            throw new PDOException('Missing lead ID');
+        }
+        $link = $pdo->prepare('UPDATE pyme360_rural_followup SET lead_id=? WHERE request_id=?');
+        $link->execute([$stored_lead_id, $rural_request_id]);
+        $pdo->commit();
+    }
 
 } catch (PDOException $e) {
-    error_log('[Pyme360] DB error: ' . $e->getMessage());
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log('[Pyme360] Lead storage failed, SQLSTATE: ' . $e->getCode());
     http_response_code(500);
     echo json_encode(['ok' => false, 'error' => 'Database error']);
     exit;
@@ -877,5 +938,13 @@ if (!$mail_lead_sent && !$email_sending_disabled) {
 }
 
 // 4. Respuesta exitosa -----------------------------------------------
+if ($rural_followup && isset($pdo)) {
+    try {
+        $mail_state = $pdo->prepare('UPDATE pyme360_rural_followup SET email_sent=? WHERE request_id=?');
+        $mail_state->execute([(int)$mail_lead_sent, $rural_request_id]);
+    } catch (PDOException $e) {
+        error_log('[Pyme360] Unable to persist rural mail delivery status.');
+    }
+}
 http_response_code(201);
 echo json_encode(['ok' => true, 'email_sent' => $mail_lead_sent]);
