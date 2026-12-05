@@ -65,7 +65,7 @@
   bubble.setAttribute('aria-label', 'Abrir asistente Pyme360');
   bubble.innerHTML =
     `<button type="button" class="p360-bot-bubble-close" aria-label="Ocultar mensaje">&times;</button>` +
-    `<strong>¡Chacho!</strong> ¿Te ayudo a mejorar tu marketing digital? ¿Hablamos?`;
+    `<strong>¡Hola! Soy Chacho.</strong> Por lo que veo quieres mejorar tu presencia digital… ¿hablamos?`;
 
   const panel = document.createElement('aside');
   panel.className = 'p360-bot-panel';
@@ -76,8 +76,8 @@
       `<div class="p360-bot-head-info">` +
         `<img class="p360-bot-head-avatar" src="${AVATAR_URL}" alt="Pyme360 Bot">` +
         `<div>` +
-          `<p class="p360-bot-head-title">Asistente Pyme360</p>` +
-          `<p class="p360-bot-head-sub">Diagnóstico rápido en 30 s</p>` +
+          `<p class="p360-bot-head-title">Chacho · Pyme360</p>` +
+          `<p class="p360-bot-head-sub">Tu aliado en presencia digital</p>` +
         `</div>` +
       `</div>` +
       `<button type="button" class="p360-bot-close" aria-label="Cerrar asistente">&times;</button>` +
