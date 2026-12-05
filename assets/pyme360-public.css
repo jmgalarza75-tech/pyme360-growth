@@ -3421,7 +3421,7 @@ h2 { font-size: clamp(34px, 5vw, 64px); }
 
 @media (max-width: 620px) {
   .indice-page {
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   .indice-page main {
@@ -3794,7 +3794,7 @@ h2 { font-size: clamp(34px, 5vw, 64px); }
 @media (max-width: 620px) {
   .indice-page {
     width: 100%;
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
   }
 
   .indice-page main,
@@ -6543,6 +6543,9 @@ body.indice-page {
 }
 
 body.indice-page .site-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 90 !important;
   width: 100% !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
@@ -7836,7 +7839,7 @@ body.indice-page .site-footer {
 
 html.rural-html,
 body.indice-page {
-  overflow-x: hidden !important;
+  overflow-x: clip !important;
 }
 
 .indice-page .hero-stage-1,
