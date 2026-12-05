@@ -4673,7 +4673,7 @@ h2 { font-size: clamp(34px, 5vw, 64px); }
 
 /* Pyme360 rural V2: ancho de texto móvil para tarjetas */
 @media (max-width: 640px) {
-  .indice-page .module-grid article > *,
+  .indice-page .module-grid article:not(.flip-card) > *,
   .indice-page .example-grid article > *,
   .indice-page .faq-grid article > *,
   .indice-page .deliverable-card li > * {
@@ -6214,7 +6214,7 @@ h2 { font-size: clamp(34px, 5vw, 64px); }
     padding: 20px !important;
   }
 
-  .indice-page .module-grid article > *,
+  .indice-page .module-grid article:not(.flip-card) > *,
   .indice-page .example-grid article > *,
   .indice-page .faq-grid article > *,
   .indice-page .deliverable-card li > *,
@@ -7026,8 +7026,12 @@ body.indice-page .site-footer {
 @media (max-width: 640px) {
   .indice-page .system .review-grid article.flip-card {
     min-height: 400px !important;
+    padding: 0 !important;
+    align-items: stretch !important;
   }
+  .indice-page .system .review-grid article.flip-card .flip-card-inner,
   .flip-card-inner {
+    width: 100% !important;
     min-height: 400px !important;
   }
   .flip-card-front,
