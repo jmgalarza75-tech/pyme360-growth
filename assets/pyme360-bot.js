@@ -11,35 +11,105 @@
   const LEAD_ENDPOINT = `${baseUrl}/procesar-lead.php`;
   const WHATSAPP_NUMBER = '34686184291';
 
+  const FLOWS = {
+    alojamiento: {
+      label: 'Alojamiento rural / turístico',
+      q2: '¿Qué te preocupa más de tus reservas?',
+      opts2: [
+        { ico: '🔑', title: 'Depender menos de Booking / Airbnb', sub: 'Más reservas directas sin comisiones', val: 'Reducir dependencia de OTAs' },
+        { ico: '🌐', title: 'Web o reserva difícil en móvil', sub: 'Cuesta ver disponibilidad y contactar', val: 'Mejorar web y reserva móvil' },
+        { ico: '📍', title: 'Poca visibilidad en Google', sub: 'No salgo cuando buscan alojamiento', val: 'Visibilidad en Google y mapas' },
+        { ico: '📉', title: 'Baja ocupación en fechas valle', sub: 'Necesito atraer escapadas todo el año', val: 'Llenar fechas valle' }
+      ],
+      q3: '¿Qué tipo de alojamiento gestionas?',
+      opts3: [
+        { ico: '🏠', title: 'Casa rural o villa independiente', sub: 'Gestión directa de 1 propiedad', val: 'Casa rural independiente' },
+        { ico: '🏘️', title: 'Complejo o varias unidades', sub: 'Varios apartamentos o casas', val: 'Complejo multiunidad' },
+        { ico: '🏨', title: 'Hotel rural / pequeño hotel', sub: 'Habitaciones y venta directa continua', val: 'Hotel rural' }
+      ]
+    },
+    local: {
+      label: 'Negocio local / comercio',
+      q2: '¿Qué quieres mejorar primero en tu zona?',
+      opts2: [
+        { ico: '📍', title: 'Salir arriba en Google Maps', sub: 'Más llamadas y visitas desde tu ciudad', val: 'Posicionar en Google Maps' },
+        { ico: '🌐', title: 'Web nueva o renovar la actual', sub: 'Imagen profesional que dé confianza', val: 'Web nueva o renovación' },
+        { ico: '⭐', title: 'Más reseñas y reputación local', sub: 'Destacar frente a negocios cercanos', val: 'Reseñas y reputación local' },
+        { ico: '🛡️', title: 'Mantenimiento y soporte técnico', sub: 'Seguridad, copias y cambios al día', val: 'Mantenimiento web' }
+      ],
+      q3: '¿En qué punto está tu negocio?',
+      opts3: [
+        { ico: '🌱', title: 'Recién abierto o sin web aún', sub: 'Necesito presencia local desde cero', val: 'Empezando desde cero' },
+        { ico: '🔧', title: 'Tengo ficha o web, pero sin llamadas', sub: 'Pocas consultas de clientes cercanos', val: 'Con presencia pero sin contactos' },
+        { ico: '⚡', title: 'Negocio consolidado buscando crecer', sub: 'Quiero captar más en mi zona', val: 'Consolidado buscando crecer' }
+      ]
+    },
+    b2b: {
+      label: 'Empresa de servicios / B2B',
+      q2: '¿Cuál es tu prioridad comercial ahora?',
+      opts2: [
+        { ico: '🎯', title: 'Captar clientes cualificados', sub: 'Solicitudes reales de presupuesto', val: 'Captación de leads cualificados' },
+        { ico: '🌐', title: 'Web profesional orientada a ventas', sub: 'Explicar mejor servicios y valor', val: 'Web corporativa orientada a ventas' },
+        { ico: '🔍', title: 'Posicionamiento en Google (SEO)', sub: 'Aparecer cuando buscan tu servicio', val: 'SEO y visibilidad orgánica' },
+        { ico: '🛠️', title: 'Soporte y evolución técnica', sub: 'Web rápida, segura y actualizada', val: 'Soporte y evolución web' }
+      ],
+      q3: '¿Cuál es la situación de tu empresa?',
+      opts3: [
+        { ico: '🌱', title: 'Nueva etapa o relanzamiento', sub: 'Necesito una imagen sólida de entrada', val: 'Relanzamiento / nueva etapa' },
+        { ico: '🔧', title: 'Web anticuada que no convierte', sub: 'No refleja el nivel real del negocio', val: 'Web anticuada sin conversión' },
+        { ico: '📈', title: 'Escalar captación cuanto antes', sub: 'Busco un plan claro de crecimiento', val: 'Escalar captación' }
+      ]
+    }
+  };
+
   const state = {
     step: 1,
+    segment: 'local',
     businessType: '',
     goal: '',
     stage: ''
   };
 
   function getRecommendation() {
-    if (state.businessType === 'Alojamiento rural / turístico') {
+    if (state.segment === 'alojamiento') {
       return {
-        title: 'Plan Reservas Directas (Alojamientos)',
-        desc: 'Auditoría comercial, visibilidad en Google y mejoras en tu web para captar huéspedes sin comisiones de portales.'
+        title: `Plan Reservas Directas · ${state.stage}`,
+        desc: `Enfoque específico para ${state.goal.toLowerCase()}: revisión comercial, visibilidad en Google y canal directo ágil.`
       };
     }
-    if (state.goal === 'Salir primero en Google Maps') {
+    if (state.segment === 'local') {
+      if (state.goal === 'Posicionar en Google Maps' || state.goal === 'Reseñas y reputación local') {
+        return {
+          title: 'Puesta a punto de SEO Local (desde 350 €)',
+          desc: 'Optimizamos tu ficha de Google Maps, consistencia de datos (NAP), Schema local y protocolo de reseñas.'
+        };
+      }
+      if (state.goal === 'Mantenimiento web') {
+        return {
+          title: 'Mantenimiento y Soporte Web (desde 40 €/mes)',
+          desc: 'Copias automáticas, seguridad activa, actualizaciones y cambios mensuales sin preocupaciones.'
+        };
+      }
       return {
-        title: 'Puesta a punto de SEO Local (desde 350 €)',
-        desc: 'Optimizamos tu ficha de Google Maps, consistencia NAP y Schema local para captar llamadas en tu zona.'
+        title: 'Web Local + Captación (desde 890 €)',
+        desc: 'Web rápida en WordPress con WhatsApp directo, SEO local de base y enfoque claro a llamadas.'
       };
     }
-    if (state.goal === 'Mantenimiento y soporte técnico') {
+    if (state.goal === 'Soporte y evolución web') {
       return {
-        title: 'Mantenimiento y Soporte Web (desde 40 €/mes)',
-        desc: 'Copias automáticas, seguridad activa, actualizaciones y cambios mensuales sin preocupaciones.'
+        title: 'Mantenimiento y Soporte Pro (desde 40 €/mes)',
+        desc: 'Seguridad activa, rendimiento optimizado y soporte continuo para que tu web no falle.'
+      };
+    }
+    if (state.stage === 'Escalar captación' || state.goal === 'Web corporativa orientada a ventas') {
+      return {
+        title: 'Web Corporativa + Sistema de Captación (desde 1.500 €)',
+        desc: 'Estructura multipágina enfocada a conversión, autoridad de marca y captación de solicitudes.'
       };
     }
     return {
-      title: 'Web + Sistema de Captación (desde 890 €)',
-      desc: 'Diseño web rápido en WordPress con SEO local de base, WhatsApp directo y enfoque a conversión.'
+      title: 'Web Profesional + SEO Base (desde 890 €)',
+      desc: 'Base digital sólida, rápida y enfocada a convertir visitas en presupuestos reales.'
     };
   }
 
@@ -54,7 +124,7 @@
   fab.className = 'p360-bot-fab';
   fab.setAttribute('aria-label', 'Abrir asistente Pyme360');
   fab.innerHTML =
-    `<img class="p360-bot-fab-avatar" src="${AVATAR_URL}" alt="Asistente Pyme360">` +
+    `<img class="p360-bot-fab-avatar" src="${AVATAR_URL}" alt="Chacho, asistente Pyme360">` +
     `<span class="p360-bot-fab-dot" aria-hidden="true"></span>`;
 
   let bubbleDismissed = false;
@@ -74,7 +144,7 @@
   panel.innerHTML =
     `<div class="p360-bot-head">` +
       `<div class="p360-bot-head-info">` +
-        `<img class="p360-bot-head-avatar" src="${AVATAR_URL}" alt="Pyme360 Bot">` +
+        `<img class="p360-bot-head-avatar" src="${AVATAR_URL}" alt="Chacho Pyme360">` +
         `<div>` +
           `<p class="p360-bot-head-title">Chacho · Pyme360</p>` +
           `<p class="p360-bot-head-sub">Tu aliado en presencia digital</p>` +
@@ -130,25 +200,34 @@
     if (state.step === 1) {
       bodyEl.innerHTML =
         `<p class="p360-bot-q">¿Qué tipo de negocio tienes?</p>` +
-        `<p class="p360-bot-hint">Elige una opción para orientarte sin rodeos.</p>` +
+        `<p class="p360-bot-hint">Adapto las preguntas y el plan a tu mercado.</p>` +
         `<div class="p360-bot-options">` +
-          optionBtn('🏡', 'Alojamiento rural / turístico', 'Casas rurales, villas o complejos', 'Alojamiento rural / turístico') +
-          optionBtn('🏪', 'Negocio local / comercio', 'Restaurante, clínica, tienda o despacho', 'Negocio local / comercio') +
-          optionBtn('🚀', 'Empresa de servicios / B2B', 'Consultoría, reformas o servicios', 'Empresa de servicios / B2B') +
+          optionBtn('🏡', 'Alojamiento rural / turístico', 'Casas rurales, villas, hoteles o complejos', 'alojamiento') +
+          optionBtn('🏪', 'Negocio local / comercio', 'Restaurante, clínica, tienda o despacho', 'local') +
+          optionBtn('🚀', 'Empresa de servicios / B2B', 'Consultoría, reformas o servicios', 'b2b') +
         `</div>`;
-      bindOptions('businessType', 2);
+      bodyEl.querySelectorAll('.p360-bot-opt').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const seg = btn.getAttribute('data-val') || 'local';
+          state.segment = seg;
+          state.businessType = FLOWS[seg].label;
+          state.goal = '';
+          state.stage = '';
+          state.step = 2;
+          renderStep();
+        });
+      });
       return;
     }
+
+    const flow = FLOWS[state.segment] || FLOWS.local;
 
     if (state.step === 2) {
       bodyEl.innerHTML =
         `<button type="button" class="p360-bot-back">← Volver</button>` +
-        `<p class="p360-bot-q">¿Cuál es tu prioridad ahora?</p>` +
+        `<p class="p360-bot-q">${escapeHtml(flow.q2)}</p>` +
         `<div class="p360-bot-options">` +
-          optionBtn('📍', 'Salir primero en Google Maps', 'SEO local y ficha optimizada', 'Salir primero en Google Maps') +
-          optionBtn('🌐', 'Web nueva o renovar la actual', 'Rápida y enfocada a captar clientes', 'Web nueva o renovar la actual') +
-          optionBtn('📈', 'Conseguir más clientes / reservas', 'Captación directa sin intermediarios', 'Conseguir más clientes / reservas') +
-          optionBtn('🛡️', 'Mantenimiento y soporte técnico', 'Seguridad, copias y cambios al día', 'Mantenimiento y soporte técnico') +
+          flow.opts2.map(function (o) { return optionBtn(o.ico, o.title, o.sub, o.val); }).join('') +
         `</div>`;
       bindBack(1);
       bindOptions('goal', 3);
@@ -158,11 +237,9 @@
     if (state.step === 3) {
       bodyEl.innerHTML =
         `<button type="button" class="p360-bot-back">← Volver</button>` +
-        `<p class="p360-bot-q">¿En qué punto está tu proyecto?</p>` +
+        `<p class="p360-bot-q">${escapeHtml(flow.q3)}</p>` +
         `<div class="p360-bot-options">` +
-          optionBtn('🌱', 'Empezando o sin web aún', 'Necesito lanzar una base sólida', 'Empezando o sin web aún') +
-          optionBtn('🔧', 'Tengo web pero no convierte', 'Pocas llamadas o reservas directas', 'Tengo web pero no convierte') +
-          optionBtn('⚡', 'Quiero escalar cuanto antes', 'Busco un plan claro ya mismo', 'Quiero escalar cuanto antes') +
+          flow.opts3.map(function (o) { return optionBtn(o.ico, o.title, o.sub, o.val); }).join('') +
         `</div>`;
       bindBack(2);
       bindOptions('stage', 4);
@@ -174,7 +251,7 @@
       bodyEl.innerHTML =
         `<button type="button" class="p360-bot-back">← Volver</button>` +
         `<div class="p360-bot-rec">` +
-          `<span class="p360-bot-rec-tag">Recomendación Pyme360</span>` +
+          `<span class="p360-bot-rec-tag">Recomendación de Chacho</span>` +
           `<h4>${escapeHtml(rec.title)}</h4>` +
           `<p>${escapeHtml(rec.desc)}</p>` +
         `</div>` +
@@ -244,7 +321,7 @@
       errEl.hidden = true;
 
       const summary =
-        `Tipo: ${state.businessType} | Prioridad: ${state.goal} | Situación: ${state.stage} | Sugerencia: ${rec.title}`;
+        `Segmento: ${state.businessType} | Prioridad: ${state.goal} | Perfil: ${state.stage} | Sugerencia: ${rec.title}`;
 
       try {
         fetch(LEAD_ENDPOINT, {
@@ -266,11 +343,11 @@
 
       if (channel === 'whatsapp') {
         const msg = encodeURIComponent(
-          `Hola, acabo de completar el asistente de Pyme360:\n` +
+          `Hola, acabo de hablar con Chacho en Pyme360:\n` +
           `• Nombre: ${name}\n` +
-          `• Negocio: ${state.businessType}\n` +
+          `• Sector: ${state.businessType}\n` +
           `• Prioridad: ${state.goal}\n` +
-          `• Situación: ${state.stage}\n` +
+          `• Perfil: ${state.stage}\n` +
           `• Plan sugerido: ${rec.title}`
         );
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener');
