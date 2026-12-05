@@ -1112,8 +1112,15 @@ Para referencia de Antigravity y de quien prepare presupuestos; la web solo debe
 - [x] Guardar la revisión en `524c45f`, subirla a `origin/main` y pasar diagnóstico, funnel, formulario, layout, Rural, PHP y `diff --check`.
 - [ ] Publicar el commit visual y verificar desde producción que se sirve `diagnostico-pymes-home.css?v=20261203-3`; Hostinger todavía entrega la revisión anterior.
 
-## Correo del diagnóstico 7P: publicación controlada
+## Registro 2026-12-05 — Responsive móvil, Contacto, Git y Bot Chacho
 
-- El envío del formulario usa Resend con `pyme360.online` verificado. El rural envía un único aviso a `info@pyme360.online` y un informe al solicitante. La Home conserva su destinatario interno configurado.
-- La configuración de envío se guarda en el alojamiento, fuera de `public_html` y de Git. No guardar claves en archivos versionados.
-- Hostinger publica `main` automáticamente. No integrar antes de comprobar la configuración y pasar la prueba de sintaxis; tras publicar, comprobar ambos buzones y que no se duplica el aviso. La campaña queda sin cambios.
+- [x] Reparar `.git` local corrupto (`refs/heads/main` y objetos perdidos) recuperando metadatos desde `origin/main` sin perder trabajo local.
+- [x] Corregir colapso horizontal de `.flip-card` en móvil en `alojamientos-rurales/` y verificar visualmente en `375x812`.
+- [x] Ampliar ancho móvil de `.hero-bottom-dock` y eliminar límite `max-width: 342px` en bloques de `.indice-page`.
+- [x] Sustituir `overflow-x: hidden` por `overflow-x: clip` en `html.rural-html, body.indice-page` para mantener `.site-header` sticky arriba.
+- [x] Corregir colapso a `38px` en tarjetas `.system-flip` de `#sistema` en `index.html` restringiendo `.module-grid article > span`.
+- [x] Ampliar ancho y escala tipográfica en móvil de `.modern-price-card` (`seo-local/` y `precios.html`).
+- [x] Rediseñar `contacto.html` eliminando muros de texto y unificando paleta verde bosque / esmeralda / oro.
+- [x] Crear Closer Bot **Chacho** (`pyme360-bot.css`, `pyme360-bot.js`) con avatar 3D transparente separado en capas (`chacho-torso.png`, `chacho-head.png`, `chacho-arm.png`), saludo de mano, cuello inclinado, guiño, repulsor, bocadillo cómic y embudo segmentado por mercado + captura dual (`/procesar-lead.php` + WhatsApp).
+- [x] Crear skill global `mascot-bot-animator` (`SKILL.md` + `scripts/split_mascot.py`) y empaquetar en `C:\Antigravity\skill\mascot-bot-animator.zip`.
+- [ ] Pendiente del usuario en local: carpeta `diseno-web-tenerife/`, enlace local en `precios.html` y reorganización de archivos en `public/` sin commitear.
