@@ -5878,7 +5878,10 @@ h2 { font-size: clamp(34px, 5vw, 64px); }
   }
   .indice-page .hero-bottom-dock {
     margin-top: -116px !important;
-    max-width: min(100%, 360px);
+    width: 100%;
+    max-width: 100%;
+    padding-left: 14px;
+    padding-right: 14px;
     margin-left: auto;
     margin-right: auto;
   }
@@ -10115,4 +10118,8 @@ body:not(.indice-page) .faq-accordion-content a:hover {
 /* El bloque de metodología sigue al cuestionario; no debe invadir sus controles. */
 .autoevaluacion-section + .hero-bottom-dock {
   margin-top: 32px !important;
+}
+.autoevaluacion-section + .hero-bottom-dock .dock-header-sub {
+  color: #274437;
+  text-shadow: none;
 }
