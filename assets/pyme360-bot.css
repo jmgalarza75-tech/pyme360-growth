@@ -2,7 +2,7 @@
 .p360-bot-fab {
   position: fixed;
   right: 14px;
-  bottom: 8px;
+  bottom: 0;
   z-index: 9990;
   width: 98px;
   height: 110px;
@@ -12,14 +12,13 @@
   background: transparent;
   box-shadow: none;
   cursor: pointer;
-  transform-origin: 55% 85%;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.48)) drop-shadow(0 0 14px rgba(47, 191, 113, 0.28));
+  transform-origin: bottom center;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 14px rgba(47, 191, 113, 0.28));
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), filter 0.25s ease;
-  animation: p360HeroAlive 4.2s ease-in-out infinite;
 }
 .p360-bot-fab:hover {
-  transform: translateY(-6px) scale(1.07) rotate(-2deg);
-  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.56)) drop-shadow(0 0 24px rgba(47, 191, 113, 0.55));
+  transform: scale(1.04);
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.58)) drop-shadow(0 0 24px rgba(47, 191, 113, 0.55));
 }
 .p360-bot-fab-avatar {
   width: 100%;
@@ -28,6 +27,20 @@
   display: block;
   position: relative;
   z-index: 1;
+}
+.p360-bot-hand-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transform-origin: 15% 41%;
+  animation: p360WaveHand 2.2s ease-in-out infinite;
+}
+.p360-bot-hand {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 .p360-bot-fx-repulsor,
 .p360-bot-fx-chest {
@@ -42,7 +55,7 @@
   top: 30.5%;
   width: 26px;
   height: 26px;
-  z-index: 2;
+  z-index: 3;
   background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(57, 255, 136, 0.8) 38%, rgba(47, 191, 113, 0) 72%);
   animation: p360RepulsorPulse 1.7s ease-in-out infinite;
 }
@@ -55,11 +68,11 @@
   background: radial-gradient(circle, rgba(167, 243, 208, 0.55) 0%, rgba(47, 191, 113, 0.35) 45%, rgba(47, 191, 113, 0) 75%);
   animation: p360ChestPulse 2.6s ease-in-out infinite;
 }
-@keyframes p360HeroAlive {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-5px) rotate(-2.5deg); }
-  50% { transform: translateY(-2px) rotate(1.5deg); }
-  75% { transform: translateY(-6px) rotate(-1.5deg); }
+@keyframes p360WaveHand {
+  0%, 100% { transform: rotate(-9deg); }
+  25% { transform: rotate(9deg); }
+  50% { transform: rotate(-7deg); }
+  75% { transform: rotate(8deg); }
 }
 @keyframes p360RepulsorPulse {
   0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.82); }
@@ -70,7 +83,7 @@
   50% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.25); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .p360-bot-fab,
+  .p360-bot-hand-wrap,
   .p360-bot-fx-repulsor,
   .p360-bot-fx-chest {
     animation: none !important;
@@ -81,7 +94,7 @@
 .p360-bot-bubble {
   position: fixed;
   right: 118px;
-  bottom: 54px;
+  bottom: 46px;
   z-index: 9989;
   max-width: 245px;
   padding: 11px 26px 11px 14px;
@@ -431,13 +444,13 @@
 @media (max-width: 640px) {
   .p360-bot-fab {
     right: 8px;
-    bottom: 6px;
+    bottom: 0;
     width: 82px;
     height: 92px;
   }
   .p360-bot-bubble {
     right: 94px;
-    bottom: 42px;
+    bottom: 36px;
     max-width: min(220px, calc(100vw - 108px));
     padding: 9px 24px 9px 12px;
     font-size: 12px;
