@@ -12,23 +12,69 @@
   background: transparent;
   box-shadow: none;
   cursor: pointer;
+  transform-origin: 55% 85%;
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.48)) drop-shadow(0 0 14px rgba(47, 191, 113, 0.28));
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), filter 0.25s ease;
-  animation: p360Float 3.6s ease-in-out infinite;
+  animation: p360HeroAlive 4.2s ease-in-out infinite;
 }
 .p360-bot-fab:hover {
-  transform: translateY(-4px) scale(1.05);
-  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.56)) drop-shadow(0 0 22px rgba(47, 191, 113, 0.48));
+  transform: translateY(-6px) scale(1.07) rotate(-2deg);
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.56)) drop-shadow(0 0 24px rgba(47, 191, 113, 0.55));
 }
 .p360-bot-fab-avatar {
   width: 100%;
   height: 100%;
   object-fit: contain;
   display: block;
+  position: relative;
+  z-index: 1;
 }
-@keyframes p360Float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+.p360-bot-fx-repulsor,
+.p360-bot-fx-chest {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: screen;
+}
+.p360-bot-fx-repulsor {
+  left: 15.5%;
+  top: 30.5%;
+  width: 26px;
+  height: 26px;
+  z-index: 2;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(57, 255, 136, 0.8) 38%, rgba(47, 191, 113, 0) 72%);
+  animation: p360RepulsorPulse 1.7s ease-in-out infinite;
+}
+.p360-bot-fx-chest {
+  left: 53.5%;
+  top: 53%;
+  width: 34px;
+  height: 34px;
+  z-index: 2;
+  background: radial-gradient(circle, rgba(167, 243, 208, 0.55) 0%, rgba(47, 191, 113, 0.35) 45%, rgba(47, 191, 113, 0) 75%);
+  animation: p360ChestPulse 2.6s ease-in-out infinite;
+}
+@keyframes p360HeroAlive {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-5px) rotate(-2.5deg); }
+  50% { transform: translateY(-2px) rotate(1.5deg); }
+  75% { transform: translateY(-6px) rotate(-1.5deg); }
+}
+@keyframes p360RepulsorPulse {
+  0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.82); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.45); }
+}
+@keyframes p360ChestPulse {
+  0%, 100% { opacity: 0.4; transform: translate(-50%, -50%) scale(0.9); }
+  50% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p360-bot-fab,
+  .p360-bot-fx-repulsor,
+  .p360-bot-fx-chest {
+    animation: none !important;
+  }
 }
 
 /* Bocadillo tipo cómic junto al bot */

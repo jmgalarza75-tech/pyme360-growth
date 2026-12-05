@@ -124,7 +124,9 @@
   fab.className = 'p360-bot-fab';
   fab.setAttribute('aria-label', 'Abrir asistente Pyme360');
   fab.innerHTML =
-    `<img class="p360-bot-fab-avatar" src="${AVATAR_URL}" alt="Chacho, asistente Pyme360">`;
+    `<img class="p360-bot-fab-avatar" src="${AVATAR_URL}" alt="Chacho, asistente Pyme360">` +
+    `<span class="p360-bot-fx-repulsor" aria-hidden="true"></span>` +
+    `<span class="p360-bot-fx-chest" aria-hidden="true"></span>`;
 
   let bubbleDismissed = false;
   const bubble = document.createElement('div');
