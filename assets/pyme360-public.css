@@ -6154,7 +6154,7 @@ h2 { font-size: clamp(34px, 5vw, 64px); }
   .indice-page .diagnosis-rural .form-benefits,
   .indice-page .diagnosis-rural .neuro-lead-form {
     width: 100% !important;
-    max-width: min(100%, 342px) !important;
+    max-width: 100% !important;
     min-width: 0 !important;
     margin-right: auto !important;
     margin-left: auto !important;
