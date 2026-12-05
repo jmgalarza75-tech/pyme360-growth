@@ -55,8 +55,17 @@
   fab.setAttribute('aria-label', 'Abrir asistente Pyme360');
   fab.innerHTML =
     `<img class="p360-bot-fab-avatar" src="${AVATAR_URL}" alt="Asistente Pyme360">` +
-    `<span class="p360-bot-fab-dot" aria-hidden="true"></span>` +
-    `<span class="p360-bot-fab-label">¿Te ayudo?</span>`;
+    `<span class="p360-bot-fab-dot" aria-hidden="true"></span>`;
+
+  let bubbleDismissed = false;
+  const bubble = document.createElement('div');
+  bubble.className = 'p360-bot-bubble';
+  bubble.setAttribute('role', 'button');
+  bubble.setAttribute('tabindex', '0');
+  bubble.setAttribute('aria-label', 'Abrir asistente Pyme360');
+  bubble.innerHTML =
+    `<button type="button" class="p360-bot-bubble-close" aria-label="Ocultar mensaje">&times;</button>` +
+    `<strong>¡Chacho!</strong> ¿Te ayudo a mejorar tu marketing digital? ¿Hablamos?`;
 
   const panel = document.createElement('aside');
   panel.className = 'p360-bot-panel';
@@ -76,21 +85,42 @@
     `<div class="p360-bot-progress"><div class="p360-bot-progress-bar"></div></div>` +
     `<div class="p360-bot-body"></div>`;
 
+  document.body.appendChild(bubble);
   document.body.appendChild(fab);
   document.body.appendChild(panel);
 
   const bodyEl = panel.querySelector('.p360-bot-body');
   const progressBar = panel.querySelector('.p360-bot-progress-bar');
   const closeBtn = panel.querySelector('.p360-bot-close');
+  const bubbleCloseBtn = bubble.querySelector('.p360-bot-bubble-close');
 
   function togglePanel(forceOpen) {
     const open = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('is-open');
     panel.classList.toggle('is-open', open);
     fab.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) renderStep();
+    if (open) {
+      bubble.classList.add('is-hidden');
+      renderStep();
+    } else if (!bubbleDismissed) {
+      bubble.classList.remove('is-hidden');
+    }
   }
 
   fab.addEventListener('click', function () { togglePanel(); });
+  bubble.addEventListener('click', function (e) {
+    if (e.target === bubbleCloseBtn) {
+      bubbleDismissed = true;
+      bubble.classList.add('is-hidden');
+      return;
+    }
+    togglePanel(true);
+  });
+  bubble.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePanel(true);
+    }
+  });
   closeBtn.addEventListener('click', function () { togglePanel(false); });
 
   function renderStep() {

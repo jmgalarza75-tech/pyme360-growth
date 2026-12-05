@@ -4,47 +4,107 @@
   right: 20px;
   bottom: 20px;
   z-index: 9990;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 4px;
-  border: 2px solid rgba(47, 191, 113, 0.75);
-  border-radius: 999px;
-  background: linear-gradient(135deg, #091813, #112c22);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 22px rgba(47, 191, 113, 0.28);
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: 2.5px solid #2fbf71;
+  border-radius: 50%;
+  background: #071310;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 22px rgba(47, 191, 113, 0.34);
   cursor: pointer;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
 }
 .p360-bot-fab:hover {
-  transform: translateY(-3px) scale(1.03);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.52), 0 0 28px rgba(47, 191, 113, 0.45);
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55), 0 0 30px rgba(47, 191, 113, 0.5);
 }
 .p360-bot-fab-avatar {
-  width: 56px;
-  height: 56px;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   object-fit: cover;
   display: block;
 }
 .p360-bot-fab-dot {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 13px;
-  height: 13px;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: #2fbf71;
   border: 2px solid #071310;
   box-shadow: 0 0 10px #2fbf71;
 }
-.p360-bot-fab-label {
-  padding-right: 12px;
-  color: #f4f7f5;
-  font-family: "Outfit", system-ui, sans-serif;
-  font-size: 13.5px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
+
+/* Bocadillo tipo cómic junto al bot */
+.p360-bot-bubble {
+  position: fixed;
+  right: 102px;
+  bottom: 26px;
+  z-index: 9989;
+  max-width: 245px;
+  padding: 11px 26px 11px 14px;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #0b2218;
+  border: 2px solid #0e281d;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  animation: p360BubbleIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.p360-bot-bubble strong {
+  color: #137a43;
+  font-weight: 800;
+}
+.p360-bot-bubble::before {
+  content: "";
+  position: absolute;
+  right: -11px;
+  bottom: 18px;
+  border-width: 7px 0 7px 11px;
+  border-style: solid;
+  border-color: transparent transparent transparent #0e281d;
+}
+.p360-bot-bubble::after {
+  content: "";
+  position: absolute;
+  right: -8px;
+  bottom: 19px;
+  border-width: 6px 0 6px 9px;
+  border-style: solid;
+  border-color: transparent transparent transparent #ffffff;
+}
+.p360-bot-bubble-close {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  background: transparent;
+  color: #5b7267;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.p360-bot-bubble-close:hover {
+  color: #0b2218;
+}
+.p360-bot-bubble.is-hidden {
+  display: none;
+}
+@keyframes p360BubbleIn {
+  from { opacity: 0; transform: translateX(10px) scale(0.95); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
 }
 
 .p360-bot-panel {
@@ -332,9 +392,15 @@
   .p360-bot-fab {
     right: 14px;
     bottom: 14px;
+    width: 60px;
+    height: 60px;
   }
-  .p360-bot-fab-label {
-    display: none;
+  .p360-bot-bubble {
+    right: 84px;
+    bottom: 16px;
+    max-width: min(225px, calc(100vw - 102px));
+    padding: 9px 24px 9px 12px;
+    font-size: 12px;
   }
   .p360-bot-panel {
     right: 12px;
