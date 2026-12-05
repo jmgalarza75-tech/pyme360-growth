@@ -64,7 +64,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/pyme360-public.css?v=20261109-1">
+  <link rel="stylesheet" href="assets/pyme360-public.css?v=20261205-5">
 </head>
 <body class="contact-page-body">
   <header class="site-header">
@@ -98,25 +98,24 @@
 
     <section class="contact-hero section" aria-labelledby="contact-title">
       <div class="contact-hero-copy">
-        <p class="eyebrow">Atención directa</p>
+        <p class="eyebrow">Contacto directo</p>
         <h1 id="contact-title">Hablemos de tu negocio</h1>
-        <p class="contact-lead">¿Quieres mejorar la visibilidad de tu empresa en Google, captar más clientes directos o modernizar tu web? Cuéntanos tu situación y te responderemos en menos de 24 horas laborables con una valoración clara y honesta.</p>
+        <p class="contact-lead">Cuéntanos qué necesitas o escríbenos por WhatsApp. Respuesta directa en menos de 24 horas.</p>
       </div>
 
       <div class="contact-layout-grid">
-        <!-- Columna 1: Formulario con cumplimiento LOPD/RGPD -->
         <div class="contact-form-container">
           <form class="lead-form lead-form-premium contact-form" method="post" action="/procesar-lead.php">
             <input type="hidden" name="source" value="formulario_contacto_web">
 
             <label>
-              <span>Tu nombre y apellidos *</span>
-              <span class="field-control"><input name="name" required autocomplete="name" placeholder="María García"></span>
+              <span>Nombre *</span>
+              <span class="field-control"><input name="name" required autocomplete="name" placeholder="Tu nombre"></span>
             </label>
 
             <label>
-              <span>Email profesional *</span>
-              <span class="field-control"><input name="email" type="email" required autocomplete="email" placeholder="maria@tuempresa.com"></span>
+              <span>Email *</span>
+              <span class="field-control"><input name="email" type="email" required autocomplete="email" placeholder="nombre@tuempresa.com"></span>
             </label>
 
             <label>
@@ -125,94 +124,51 @@
             </label>
 
             <label>
-              <span>Nombre de tu negocio o proyecto *</span>
-              <span class="field-control"><input name="business" required placeholder="Mi Empresa S.L."></span>
-            </label>
-
-            <label>
-              <span>Sector de actividad</span>
-              <span class="field-control">
-                <select name="sector" required>
-                  <option value="">Selecciona tu sector</option>
-                  <option value="Alojamiento rural / vacacional">Alojamiento rural o vacacional</option>
-                  <option value="Hotel / Casa rural">Hotel o casa rural independiente</option>
-                  <option value="Restauración y gastronomía">Restauración y gastronomía</option>
-                  <option value="Salud y bienestar">Clínica, salud o bienestar</option>
-                  <option value="Comercio y retail">Comercio local o tienda</option>
-                  <option value="Servicios profesionales">Servicios profesionales y consultoría</option>
-                  <option value="Otro sector">Otro sector</option>
-                </select>
-                <span class="select-arrow" aria-hidden="true">v</span>
-              </span>
-            </label>
-
-            <label>
-              <span>Población o isla en Canarias</span>
-              <span class="field-control"><input name="location" placeholder="Tenerife, Gran Canaria, La Palma..."></span>
+              <span>Negocio o web *</span>
+              <span class="field-control"><input name="business" required placeholder="Nombre de tu empresa"></span>
             </label>
 
             <label class="form-wide">
-              <span>¿En qué podemos ayudarte? Cuéntanos brevemente *</span>
-              <textarea name="problem" rows="4" required placeholder="Explícanos tu situación actual, qué objetivo persigues o qué dudas tienes sobre tu web o captación..."></textarea>
+              <span>¿En qué te ayudamos? *</span>
+              <textarea name="problem" rows="3" required placeholder="Web nueva, SEO local, más reservas directas..."></textarea>
             </label>
 
-            <!-- Checkbox obligatorio de privacidad -->
             <label class="form-wide checkbox-label">
               <input type="checkbox" name="privacy" required>
-              <span>He leído y acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>. *</span>
-            </label>
-
-            <!-- Checkbox opcional de comunicaciones comerciales -->
-            <label class="form-wide checkbox-label">
-              <input type="checkbox" name="newsletter_consent" value="1">
-              <span>(Opcional) Deseo recibir análisis sectoriales, consejos prácticos y novedades sobre captación digital en Canarias.</span>
+              <span>Acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>. *</span>
             </label>
 
             <button class="button button-primary form-wide" type="submit">Enviar mensaje</button>
-            <p class="form-note form-wide">Respuesta directa de nuestro equipo en menos de 24 horas laborables. Cero spam garantizado.</p>
           </form>
         </div>
 
-        <!-- Columna 2: Información directa y compromisos -->
         <aside class="contact-sidebar">
           <div class="contact-info-card">
-            <h3>Canales de atención directa</h3>
-            <p class="contact-info-lead">Si prefieres contactarnos directamente por email o teléfono:</p>
-            
-            <div class="contact-direct-item">
-              <span class="contact-item-label">Correo electrónico</span>
-              <a href="mailto:info@pyme360.online" class="contact-item-value">info@pyme360.online</a>
-            </div>
+            <h3>Atención directa</h3>
+            <a class="contact-whatsapp-btn" href="https://wa.me/34686184291?text=Hola%2C%20me%20gustar%C3%ADa%20consultar%20sobre%20mi%20negocio" target="_blank" rel="noopener">Escribir por WhatsApp</a>
 
             <div class="contact-direct-item">
-              <span class="contact-item-label">Teléfono / WhatsApp</span>
+              <span class="contact-item-label">Teléfono</span>
               <a href="tel:+34686184291" class="contact-item-value">+34 686 18 42 91</a>
             </div>
 
             <div class="contact-direct-item">
-              <span class="contact-item-label">Horario de atención</span>
-              <span class="contact-item-value-text">Lunes a Viernes · 09:00 a 18:00 (hora canaria)</span>
+              <span class="contact-item-label">Email</span>
+              <a href="mailto:info@pyme360.online" class="contact-item-value">info@pyme360.online</a>
             </div>
 
             <div class="contact-direct-item">
-              <span class="contact-item-label">Sede operativa</span>
-              <span class="contact-item-value-text">Tenerife, Islas Canarias (España)</span>
+              <span class="contact-item-label">Horario y sede</span>
+              <span class="contact-item-value-text">L–V · 09:00 a 18:00 · Tenerife</span>
             </div>
           </div>
 
           <div class="contact-guarantee-card">
-            <h3>Nuestro compromiso</h3>
             <ul class="guarantee-list">
-              <li><strong>Diagnóstico previo honesto:</strong> Si tu negocio no necesita una acción concreta, te lo diremos claramente.</li>
-              <li><strong>Sin comerciales agresivos:</strong> Hablarás con profesionales técnicos y de estrategia, no con agentes comerciales con comisiones de cierre.</li>
-              <li><strong>Privacidad estricta:</strong> Tratamiento confidencial de cualquier información sobre tu negocio o métricas.</li>
+              <li>Respuesta en menos de 24 h laborables</li>
+              <li>Trato directo con el equipo, sin comerciales</li>
+              <li>Valoración clara y sin compromiso</li>
             </ul>
-          </div>
-
-          <div class="contact-quick-link-card">
-            <h3>¿Tienes un alojamiento rural?</h3>
-            <p>Descubre nuestra solución especializada para propietarios de casas rurales y villas en Canarias.</p>
-            <a href="alojamientos-rurales/" class="project-link">Ver servicio para alojamientos rurales <span aria-hidden="true">→</span></a>
           </div>
         </aside>
       </div>
@@ -241,5 +197,7 @@
   </footer>
 
   <script src="assets/pyme360-public.js?v=20261024-1"></script>
+  <link rel="stylesheet" href="assets/pyme360-bot.css?v=20261205-8">
+  <script src="assets/pyme360-bot.js?v=20261205-9" defer></script>
 </body>
 </html>
