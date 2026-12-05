@@ -1,47 +1,41 @@
 /* Pyme360 Closer Bot — Asistente Guiado con Captura Dual */
 .p360-bot-fab {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: 14px;
+  bottom: 8px;
   z-index: 9990;
-  width: 68px;
-  height: 68px;
+  width: 98px;
+  height: 110px;
   padding: 0;
-  border: 2.5px solid #2fbf71;
-  border-radius: 50%;
-  background: #071310;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 22px rgba(47, 191, 113, 0.34);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   cursor: pointer;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.48)) drop-shadow(0 0 14px rgba(47, 191, 113, 0.28));
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), filter 0.25s ease;
+  animation: p360Float 3.6s ease-in-out infinite;
 }
 .p360-bot-fab:hover {
-  transform: translateY(-3px) scale(1.05);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55), 0 0 30px rgba(47, 191, 113, 0.5);
+  transform: translateY(-4px) scale(1.05);
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.56)) drop-shadow(0 0 22px rgba(47, 191, 113, 0.48));
 }
 .p360-bot-fab-avatar {
   width: 100%;
   height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
-.p360-bot-fab-dot {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #2fbf71;
-  border: 2px solid #071310;
-  box-shadow: 0 0 10px #2fbf71;
+@keyframes p360Float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
 /* Bocadillo tipo cómic junto al bot */
 .p360-bot-bubble {
   position: fixed;
-  right: 102px;
-  bottom: 26px;
+  right: 118px;
+  bottom: 54px;
   z-index: 9989;
   max-width: 245px;
   padding: 11px 26px 11px 14px;
@@ -110,7 +104,7 @@
 .p360-bot-panel {
   position: fixed;
   right: 20px;
-  bottom: 92px;
+  bottom: 124px;
   z-index: 9995;
   width: min(390px, calc(100vw - 24px));
   max-height: min(560px, calc(100dvh - 110px));
@@ -390,22 +384,22 @@
 
 @media (max-width: 640px) {
   .p360-bot-fab {
-    right: 14px;
-    bottom: 14px;
-    width: 60px;
-    height: 60px;
+    right: 8px;
+    bottom: 6px;
+    width: 82px;
+    height: 92px;
   }
   .p360-bot-bubble {
-    right: 84px;
-    bottom: 16px;
-    max-width: min(225px, calc(100vw - 102px));
+    right: 94px;
+    bottom: 42px;
+    max-width: min(220px, calc(100vw - 108px));
     padding: 9px 24px 9px 12px;
     font-size: 12px;
   }
   .p360-bot-panel {
     right: 12px;
-    bottom: 84px;
+    bottom: 104px;
     width: calc(100vw - 24px);
-    max-height: calc(100dvh - 100px);
+    max-height: calc(100dvh - 116px);
   }
 }

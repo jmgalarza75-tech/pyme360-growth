@@ -6,7 +6,7 @@
   const scriptSrc = scriptEl ? scriptEl.src : '/assets/pyme360-bot.js';
   const baseUrl = scriptSrc.replace(/\/assets\/pyme360-bot\.js(\?.*)?$/, '');
 
-  const AVATAR_URL = `${baseUrl}/assets/pyme360-bot-avatar.jpg`;
+  const AVATAR_URL = `${baseUrl}/assets/chacho-bot.png`;
   const PRIVACY_URL = `${baseUrl}/privacidad.html`;
   const LEAD_ENDPOINT = `${baseUrl}/procesar-lead.php`;
   const WHATSAPP_NUMBER = '34686184291';
@@ -124,8 +124,7 @@
   fab.className = 'p360-bot-fab';
   fab.setAttribute('aria-label', 'Abrir asistente Pyme360');
   fab.innerHTML =
-    `<img class="p360-bot-fab-avatar" src="${AVATAR_URL}" alt="Chacho, asistente Pyme360">` +
-    `<span class="p360-bot-fab-dot" aria-hidden="true"></span>`;
+    `<img class="p360-bot-fab-avatar" src="${AVATAR_URL}" alt="Chacho, asistente Pyme360">`;
 
   let bubbleDismissed = false;
   const bubble = document.createElement('div');
