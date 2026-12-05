@@ -171,7 +171,9 @@ $website       = clean($data['website']       ?? $data['web'] ?? '');
 $units         = clean($data['units']         ?? '');
 $source        = clean($data['source']        ?? 'web_publica');
 $newsletter_consent = !empty($data['newsletter_consent']);
-$privacy_consent    = !empty($data['privacy_consent']);
+$privacy_consent    = $source === 'closer_bot_pyme360'
+    ? (array_key_exists('privacy_consent', $data) ? $data['privacy_consent'] === true : ($data['privacy'] ?? false) === true)
+    : !empty($data['privacy_consent']);
 $primary_need       = clean($data['primary_need'] ?? '');
 $primary_need       = limit_cleaned($primary_need, 40);
 $business_size      = clean_limited($data['business_size'] ?? '', 120);
@@ -243,7 +245,7 @@ if ($source === 'pyme360_7p_home') {
 }
 
 // Validación mínima. El teléfono es opcional para la landing del Índice.
-if (!$name || !$email || !$business_name || ($source === 'indice_pyme360_revision_inicial' && !$privacy_consent) || ($source === 'pyme360_7p_home' && !$privacy_consent) || ($source === 'pyme360_7p_home' && (!$problem || strlen($problem) > 8000))) {
+if (!$name || !$email || !$business_name || (in_array($source, ['indice_pyme360_revision_inicial', 'closer_bot_pyme360'], true) && !$privacy_consent) || ($source === 'pyme360_7p_home' && !$privacy_consent) || ($source === 'pyme360_7p_home' && (!$problem || strlen($problem) > 8000))) {
     http_response_code(400);
     echo json_encode(['ok' => false, 'error' => 'Required fields missing']);
     exit;

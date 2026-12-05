@@ -312,8 +312,12 @@
   function bindForm(rec) {
     const form = bodyEl.querySelector('.p360-bot-form');
     const errEl = form.querySelector('.p360-bot-error');
+    const waButton = form.querySelector('.p360-bot-btn-wa');
+    const emailButton = form.querySelector('.p360-bot-btn-email');
+    let submitting = false;
 
     async function handleSubmit(channel) {
+      if (submitting) return;
       const name = form.elements.name.value.trim();
       const phone = form.elements.phone.value.trim();
       const email = form.elements.email.value.trim();
@@ -334,8 +338,12 @@
       const summary =
         `Segmento: ${state.businessType} | Prioridad: ${state.goal} | Perfil: ${state.stage} | Sugerencia: ${rec.title}`;
 
+      submitting = true;
+      waButton.disabled = true;
+      emailButton.disabled = true;
+      let result;
       try {
-        fetch(LEAD_ENDPOINT, {
+        const response = await fetch(LEAD_ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -344,14 +352,22 @@
             email: email,
             business: state.businessType,
             problem: summary,
-            privacy: true,
+            privacy_consent: true,
             source: 'closer_bot_pyme360'
           })
         });
+        result = await response.json();
+        if (!response.ok || !result || result.ok !== true) throw new Error('Lead not confirmed');
       } catch (e) {
-        // Silencioso para no bloquear la redirección a WhatsApp
+        errEl.textContent = 'No hemos podido confirmar el registro. Puedes volver a intentarlo.';
+        errEl.hidden = false;
+        submitting = false;
+        waButton.disabled = false;
+        emailButton.disabled = false;
+        return;
       }
 
+      let whatsappUrl = '';
       if (channel === 'whatsapp') {
         const msg = encodeURIComponent(
           `Hola, acabo de hablar con Chacho en Pyme360:\n` +
@@ -361,14 +377,22 @@
           `• Perfil: ${state.stage}\n` +
           `• Plan sugerido: ${rec.title}`
         );
-        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener');
+        whatsappUrl = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + msg;
+        try { window.open(whatsappUrl, '_blank', 'noopener'); } catch (e) { /* El enlace queda disponible. */ }
       }
 
+      const emailNotice = result.email_sent === false
+        ? '<p>La consulta se ha guardado, pero no hemos podido confirmar el envío del correo.</p>'
+        : '';
+      const whatsappLink = whatsappUrl
+        ? '<p><a href="' + escapeHtml(whatsappUrl) + '" target="_blank" rel="noopener">Abrir WhatsApp</a></p>'
+        : '';
       progressBar.style.width = '100%';
       bodyEl.innerHTML =
         `<div class="p360-bot-success">` +
           `<h4>¡Recibido, ${escapeHtml(name)}!</h4>` +
           `<p>Hemos registrado tu consulta (${escapeHtml(rec.title)}). Te responderemos en menos de 24 h laborables.</p>` +
+        emailNotice + whatsappLink +
         `</div>`;
     }
 
